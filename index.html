@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>ระบบบริหารเวชภัณฑ์ - โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.8)</title>
+  <title>ระบบบริหารเวชภัณฑ์ - โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.9)</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -33,11 +33,11 @@
     .card-box { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
     .exp-danger-row { background-color: #fee2e2 !important; color: #7f1d1d; }
     .exp-warn-row { background-color: #fef9c3 !important; color: #713f12; }
-    .sign-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 28px; }
-    .sign-table td { width: 50%; vertical-align: top; text-align: center; padding: 8px 16px; border: none !important; }
-    .sign-line-row { margin-bottom: 6px; white-space: nowrap; }
+    .sign-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 35px; }
+    .sign-table td { width: 50%; vertical-align: top; text-align: center; padding: 10px 16px; border: none !important; }
+    .sign-line-row { margin-bottom: 8px; white-space: nowrap; }
     .sign-dots { display: inline-block; min-width: 190px; border-bottom: 1px dotted #1e293b; height: 1.1em; vertical-align: bottom; }
-    .sign-name-row { font-weight: 700; margin-bottom: 4px; word-break: break-word; }
+    .sign-name-row { font-weight: 700; margin-bottom: 6px; word-break: break-word; }
     .sign-pos-row { white-space: pre-line; line-height: 1.45; max-width: 340px; margin: 0 auto; word-break: break-word; }
     .bottom-dock { background: #fff; border-top: 3px solid var(--theme-primary); border-radius: 12px; padding: 12px 16px; margin-top: 20px; box-shadow: 0 -1px 6px rgba(0,0,0,0.04); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .toast-box { position: fixed; right: 16px; bottom: 16px; z-index: 3000; max-width: 400px; }
@@ -45,15 +45,15 @@
     
     @media print {
       .login-overlay, .sidebar, .bottom-dock, .no-print, .official-header-full, .toast-box, #warnBanner { display: none !important; }
+      html, body { background-color: #fff !important; width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
       .main-area { padding: 0 !important; width: 100% !important; margin: 0 !important; overflow: visible !important; display: block !important; }
       .content-grow { width: 100% !important; overflow: visible !important; }
-      .card-box { box-shadow: none !important; padding: 0 !important; margin: 0 !important; border: none !important; width: 100% !important; }
-      .table-responsive { overflow: visible !important; width: 100% !important; display: block !important; }
-      table.report-grid { width: 100% !important; border-collapse: collapse !important; font-size: 9pt !important; table-layout: auto !important; }
-      table.report-grid th, table.report-grid td { border: 1px solid #000 !important; padding: 4px 6px !important; white-space: normal !important; overflow: visible !important; }
-      .sign-table { width: 100% !important; page-break-inside: avoid !important; display: table !important; }
+      .card-box { box-shadow: none !important; padding: 0 !important; margin: 0 !important; border: none !important; width: 100% !important; overflow: visible !important; }
+      .table-responsive { overflow: visible !important; width: 100% !important; display: block !important; max-height: none !important; }
+      table.report-grid { width: 100% !important; border-collapse: collapse !important; font-size: 10pt !important; table-layout: auto !important; }
+      table.report-grid th, table.report-grid td { border: 1px solid #000 !important; padding: 5px 6px !important; white-space: normal !important; overflow: visible !important; }
+      .sign-table { width: 100% !important; page-break-inside: avoid !important; display: table !important; margin-top: 40px !important; }
       .sign-table td { border: none !important; display: table-cell !important; }
-      body { background-color: #fff !important; width: 100% !important; margin: 0 !important; }
     }
   </style>
 </head>
@@ -66,7 +66,7 @@
     <div class="text-center mb-3">
       <div class="small fw-bold" style="color:var(--theme-primary);">องค์การบริหารส่วนจังหวัดตาก</div>
       <h5 class="fw-bold mb-1">ระบบบริหารเวชภัณฑ์</h5>
-      <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.8)</div>
+      <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.9)</div>
     </div>
     <div class="p-2 mb-2 rounded border bg-light d-flex align-items-center justify-content-between gap-2">
       <div class="small"><span class="fw-bold">Google Sheet:</span> <span id="loginSheetStatusText" class="text-muted">กำลังตรวจสอบ...</span></div>
@@ -582,9 +582,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-const APP_VER = '1.1.8';
+const APP_VER = '1.1.9';
 const WORKER_URL = 'https://drug.wungpha.workers.dev';
-const K_TOKEN = 'WANGPHA_TOKEN_V118', K_THEME = 'WANGPHA_THEME_V118';
+const K_TOKEN = 'WANGPHA_TOKEN_V119', K_THEME = 'WANGPHA_THEME_V119';
 const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const GROUPS = ['เวชภัณฑ์ยา', 'เวชภัณฑ์ไม่ใช่ยา'];
 const REQ_NOTE_RE = /^เบิกย่อย[|:]\s*/;
