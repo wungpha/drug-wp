@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>ระบบบริหารเวชภัณฑ์ - โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.7)</title>
+  <title>ระบบบริหารเวชภัณฑ์ - โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.8)</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -42,14 +42,18 @@
     .bottom-dock { background: #fff; border-top: 3px solid var(--theme-primary); border-radius: 12px; padding: 12px 16px; margin-top: 20px; box-shadow: 0 -1px 6px rgba(0,0,0,0.04); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .toast-box { position: fixed; right: 16px; bottom: 16px; z-index: 3000; max-width: 400px; }
     .user-chip { font-size: .8rem; color: #b2dfdb; padding: 0 10px 10px; }
+    
     @media print {
       .login-overlay, .sidebar, .bottom-dock, .no-print, .official-header-full, .toast-box, #warnBanner { display: none !important; }
-      .main-area { padding: 0 !important; width: 100% !important; margin: 0 !important; }
-      .card-box { box-shadow: none !important; padding: 0 !important; margin: 0 !important; border: none !important; }
+      .main-area { padding: 0 !important; width: 100% !important; margin: 0 !important; overflow: visible !important; display: block !important; }
+      .content-grow { width: 100% !important; overflow: visible !important; }
+      .card-box { box-shadow: none !important; padding: 0 !important; margin: 0 !important; border: none !important; width: 100% !important; }
+      .table-responsive { overflow: visible !important; width: 100% !important; display: block !important; }
       table.report-grid { width: 100% !important; border-collapse: collapse !important; font-size: 9pt !important; table-layout: auto !important; }
-      table.report-grid th, table.report-grid td { border: 1px solid #000 !important; padding: 3px 4px !important; white-space: nowrap !important; overflow: hidden !important; }
-      .sign-table td { border: none !important; }
-      body { background-color: #fff !important; }
+      table.report-grid th, table.report-grid td { border: 1px solid #000 !important; padding: 4px 6px !important; white-space: normal !important; overflow: visible !important; }
+      .sign-table { width: 100% !important; page-break-inside: avoid !important; display: table !important; }
+      .sign-table td { border: none !important; display: table-cell !important; }
+      body { background-color: #fff !important; width: 100% !important; margin: 0 !important; }
     }
   </style>
 </head>
@@ -62,7 +66,7 @@
     <div class="text-center mb-3">
       <div class="small fw-bold" style="color:var(--theme-primary);">องค์การบริหารส่วนจังหวัดตาก</div>
       <h5 class="fw-bold mb-1">ระบบบริหารเวชภัณฑ์</h5>
-      <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.7)</div>
+      <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.8)</div>
     </div>
     <div class="p-2 mb-2 rounded border bg-light d-flex align-items-center justify-content-between gap-2">
       <div class="small"><span class="fw-bold">Google Sheet:</span> <span id="loginSheetStatusText" class="text-muted">กำลังตรวจสอบ...</span></div>
@@ -214,112 +218,101 @@
                   </div>
                 </div>
                 <form id="txForm" onsubmit="submitTx(event)">
-  <input type="hidden" id="txEditId">
-  <input type="hidden" id="txDateISO">
+                  <input type="hidden" id="txEditId">
+                  <input type="hidden" id="txDateISO">
 
-  <div class="row g-2 mb-2">
-    <div class="col-6">
-      <label class="form-label small fw-bold">ประเภทรายการ</label>
-      <select id="txType" class="form-select" onchange="toggleOpeningFields()" required>
-        <option value="รับเข้า">รับเข้า</option>
-        <option value="จ่ายออก">จ่ายออก</option>
-        <option value="ยกมา" id="txTypeOpening">ยกมา (admin)</option>
-      </select>
-    </div>
-    <div class="col-6">
-      <label class="form-label small fw-bold">วันที่ทำรายการ (วว/ดด/ปปปป)</label>
-      <input type="text" id="txDate" class="form-control"
-        placeholder="วว/ดด/ปปปป"
-        onchange="onThaiDateInput(this.value, 'txDateISO', 'txDate')" required>
-      <div class="form-text" id="txDateHint"></div>
-    </div>
-  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">ประเภทรายการ</label>
+                      <select id="txType" class="form-select" onchange="toggleOpeningFields()" required>
+                        <option value="รับเข้า">รับเข้า</option>
+                        <option value="จ่ายออก">จ่ายออก</option>
+                        <option value="ยกมา" id="txTypeOpening">ยกมา (admin)</option>
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">วันที่ทำรายการ (วว/ดด/ปปปป)</label>
+                      <input type="text" id="txDate" class="form-control"
+                        placeholder="วว/ดด/ปปปป"
+                        onchange="onThaiDateInput(this.value, 'txDateISO', 'txDate')" required>
+                      <div class="form-text" id="txDateHint"></div>
+                    </div>
+                  </div>
 
-  <div class="mb-2">
-    <label class="form-label small fw-bold">ค้นหายาหรือเวชภัณฑ์</label>
-    <input type="text" id="txFilterDropdown"
-      class="form-control form-control-sm mb-1"
-      placeholder="พิมพ์เพื่อกรองรายการ..."
-      autocomplete="off" oninput="populateTxDropdown()">
-    <select id="txItemSelect" class="form-select"
-      onchange="onSelectTxItem()" required></select>
-    <div class="form-text fw-bold text-success" id="txItemInfo"></div>
-  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-bold">ค้นหายาหรือเวชภัณฑ์</label>
+                    <input type="text" id="txFilterDropdown"
+                      class="form-control form-control-sm mb-1"
+                      placeholder="พิมพ์เพื่อกรองรายการ..."
+                      autocomplete="off" oninput="populateTxDropdown()">
+                    <select id="txItemSelect" class="form-select"
+                      onchange="onSelectTxItem()" required></select>
+                    <div class="form-text fw-bold text-success" id="txItemInfo"></div>
+                  </div>
 
-  <div class="row g-2 mb-2">
-  <div class="col-6">
-    <label class="form-label small fw-bold">จำนวน</label>
-    <input type="number" id="txQty" class="form-control"
-      step="any" min="0.001" required>
-  </div>
-  <div class="col-6">
-    <label class="form-label small fw-bold">หน่วยนับ</label>
-    <select id="txUnit" class="form-select" required>
-  <option value="">-- เลือกหน่วยนับ --</option>
-  <option value="กล่อง">กล่อง</option>
-  <option value="แพ็ค">แพ็ค</option>
-  <option value="ขวด">ขวด</option>
-  <option value="หลอด">หลอด</option>
-  <option value="เม็ด">เม็ด</option>
-  <option value="ถุง">ถุง</option>
-  <option value="แผง">แผง</option>
-  <option value="Amp">Amp</option>
-  <option value="Vial">Vial</option>
-  <option value="กระปุก">กระปุก</option>
-  <option value="ชิ้น">ชิ้น</option>
-  <option value="อัน">อัน</option>
-</select>
-  </div>
-</div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">จำนวน</label>
+                      <input type="number" id="txQty" class="form-control" step="any" min="0.001" required>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">หน่วยนับ</label>
+                      <select id="txUnit" class="form-select" required>
+                        <option value="">-- เลือกหน่วยนับ --</option>
+                        <option value="กล่อง">กล่อง</option><option value="แพ็ค">แพ็ค</option>
+                        <option value="ขวด">ขวด</option><option value="หลอด">หลอด</option>
+                        <option value="เม็ด">เม็ด</option><option value="ถุง">ถุง</option>
+                        <option value="แผง">แผง</option><option value="Amp">Amp</option>
+                        <option value="Vial">Vial</option><option value="กระปุก">กระปุก</option>
+                        <option value="ชิ้น">ชิ้น</option><option value="อัน">อัน</option>
+                      </select>
+                    </div>
+                  </div>
 
-  <div class="row g-2 mb-2">
-    <div class="col-6">
-      <label class="form-label small fw-bold">ราคาต่อหน่วย (บาท)</label>
-      <input type="number" id="txPrice" class="form-control"
-        step="0.01" min="0" required>
-    </div>
-    <div class="col-6">
-      <label class="form-label small fw-bold">Lot No.</label>
-      <input type="text" id="txLot" class="form-control" required>
-    </div>
-  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">ราคาต่อหน่วย (บาท)</label>
+                      <input type="number" id="txPrice" class="form-control" step="0.01" min="0" required>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">Lot No.</label>
+                      <input type="text" id="txLot" class="form-control" required>
+                    </div>
+                  </div>
 
-  <div class="row g-2 mb-2">
-    <div class="col-6">
-      <div class="d-flex justify-content-between align-items-center mb-1">
-        <label class="form-label small fw-bold mb-0">วันหมดอายุ</label>
-        <div class="btn-group btn-group-sm" role="group">
-  <button type="button" class="btn btn-outline-success active py-0 px-2" id="btnModeEN" onclick="setExpMode('EN')">ค.ศ.</button>
-  <button type="button" class="btn btn-outline-secondary py-0 px-2" id="btnModeTH" onclick="setExpMode('TH')">พ.ศ.</button>
-</div>
-      </div>
-      <input type="text" id="txExp" class="form-control" placeholder="31/12/2569">
-    </div>
-    <div class="col-6">
-      <label class="form-label small fw-bold">เลขที่เอกสาร</label>
-      <input type="text" id="txDoc" class="form-control" placeholder="เช่น บ.01/2570">
-    </div>
-  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label small fw-bold mb-0">วันหมดอายุ</label>
+                        <div class="btn-group btn-group-sm" role="group">
+                          <button type="button" class="btn btn-outline-success active py-0 px-2" id="btnModeEN" onclick="setExpMode('EN')">ค.ศ.</button>
+                          <button type="button" class="btn btn-outline-secondary py-0 px-2" id="btnModeTH" onclick="setExpMode('TH')">พ.ศ.</button>
+                        </div>
+                      </div>
+                      <input type="text" id="txExp" class="form-control" placeholder="31/12/2569">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">เลขที่เอกสาร</label>
+                      <input type="text" id="txDoc" class="form-control" placeholder="เช่น บ.01/2570">
+                    </div>
+                  </div>
 
-  <div class="row g-2 mb-2">
-    <div class="col-6">
-      <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
-      <input type="text" id="txSource" class="form-control">
-    </div>
-    <div class="col-6">
-      <label class="form-label small fw-bold">ผู้บันทึก</label>
-      <input type="text" id="txRecorder" class="form-control">
-    </div>
-  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
+                      <input type="text" id="txSource" class="form-control">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">ผู้บันทึก</label>
+                      <input type="text" id="txRecorder" class="form-control">
+                    </div>
+                  </div>
 
-  <div class="d-flex gap-2 mt-3">
-    <button type="submit" class="btn btn-success flex-fill" id="btnSubmitTx">
-      บันทึกข้อมูล
-    </button>
-    <button type="button" class="btn btn-outline-secondary"
-      id="btnCancelEdit" onclick="resetTxForm()">ล้างฟอร์ม</button>
-  </div>
-</form>
+                  <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-success flex-fill" id="btnSubmitTx">บันทึกข้อมูล</button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnCancelEdit" onclick="resetTxForm()">ล้างฟอร์ม</button>
+                  </div>
+                </form>
               </div>
             </div>
             <div class="col-lg-7">
@@ -589,9 +582,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-const APP_VER = '1.1.7';
+const APP_VER = '1.1.8';
 const WORKER_URL = 'https://drug.wungpha.workers.dev';
-const K_TOKEN = 'WANGPHA_TOKEN_V117', K_THEME = 'WANGPHA_THEME_V117';
+const K_TOKEN = 'WANGPHA_TOKEN_V118', K_THEME = 'WANGPHA_THEME_V118';
 const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const GROUPS = ['เวชภัณฑ์ยา', 'เวชภัณฑ์ไม่ใช่ยา'];
 const REQ_NOTE_RE = /^เบิกย่อย[|:]\s*/;
@@ -847,41 +840,25 @@ function applyData(data) {
 function refreshData() { callServer('clearAndReload', [], applyData); }
 
 function showPage(pageId, btn) {
-
   if (pageId === 'settings' && !isAdmin()) return;
-
   currentPage = pageId;
-
   document.querySelectorAll('.app-page').forEach(p => p.classList.add('d-none'));
-
   $('page-' + pageId).classList.remove('d-none');
-
   document.querySelectorAll('.sidebar .menu-btn').forEach(b => b.classList.remove('active'));
-
   if (btn) btn.classList.add('active');
-
   if (pageId === 'rb301' && $('rbFY') && !val('rbFY')) $('rbFY').value = activeFY();
-
   renderCurrentPage();
-
 }
-// [เร็วขึ้น] วาดใหม่เฉพาะหน้าที่เปิดอยู่
 
 function renderCurrentPage() {
-
   if (currentPage === 'dashboard') renderDashboard();
-
   else if (currentPage === 'items') renderItemsPage();
-
   else if (currentPage === 'tx') { populateTxDropdown(val('txItemSelect')); renderTxHistory(); }
-
   else if (currentPage === 'rb301') { populateRB301Dropdown(val('rb301Select')); renderRB301(); }
-
   else if (currentPage === 'opt') renderOPT();
-
   else if (currentPage === 'requisition') { populateReqDropdown(); renderReqCart(); renderReqHistory(); }
-
 }
+
 function renderAllViews() {
   $('footerVersionBadge').innerText = 'เวอร์ชัน ' + APP_VER;
   setConnectionBar('connected', 'D1: ' + (DB.sheetName || '-') + ' | อัปเดต: ' + (DB.lastUpdated || '-'));
@@ -891,7 +868,6 @@ function renderAllViews() {
   renderWarnings();
   renderCurrentPage();
 }
-
 
 function renderWarnings() {
   const w = DB.warnings || [], el = $('warnBanner');
@@ -1167,19 +1143,12 @@ function renderTxHistory() {
   (DB.transactions || []).filter(t => t.date >= rg.from && t.date <= rg.to).forEach(t =>
     rawRows.push({ isOpening: false, id: t.txId, date: t.date, type: t.type, itemId: t.itemId, name: t.itemName, unit: t.unit, qty: t.qty, price: Number(t.unitPrice) || 0, lot: t.lotNo, exp: t.expDate, doc: t.docRef || '-', rec: t.recorder }));
   
-  // เรียงลำดับจาก "เก่าไปใหม่" ตามวันที่ และใช้ ID เป็นตัวเทียบ (รายการที่บันทึกทีหลัง ID จะพึ่งเกิดและต่อท้าย)
-  rawRows.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(a.id)));
-
-  // ใส่เลขลำดับตามการบันทึกจริง (รายการแรกสุด = 1, รายการล่าสุด = N)
+  rawRows.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
   const rowsWithSeq = rawRows.map((r, idx) => ({ ...r, seqNo: idx + 1 }));
-
-  // กรองข้อมูลตามคำค้นหา
   const filtered = rowsWithSeq.filter(r => !kw ||
     r.date.toLowerCase().includes(kw) || toThaiShortDate(r.date).includes(kw) || toThaiShortDate(r.exp).includes(kw) ||
     String(r.name || '').toLowerCase().includes(kw) || r.type.includes(kw) ||
     String(r.doc || '').toLowerCase().includes(kw) || String(r.lot || '').toLowerCase().includes(kw));
-
-  // กลับด้านให้ "รายการล่าสุด" ขึ้นมาอยู่บรรทัดบนสุด แต่ยังคงรักษาเลขลำดับเดิมไว้
   const displayRows = filtered.slice().reverse();
 
   const tbody = $('txHistoryBody'), adm = isAdmin();
@@ -1282,182 +1251,67 @@ function renderRB301() {
   const tbody = $('rb301Body');
   const hdr = $('rb301MainGroupHeader');
 
-  $('rb301ReportHeader').innerText = per.valid
-    ? `แบบ รบ.301 ${per.label}`
-    : 'แบบ รบ.301 (กรุณาเลือกช่วงเวลา)';
-
+  $('rb301ReportHeader').innerText = per.valid ? `แบบ รบ.301 ${per.label}` : 'แบบ รบ.301 (กรุณาเลือกช่วงเวลา)';
   const item = itemMap()[val('rb301Select')];
   hdr.innerText = `บัญชี รับ - จ่าย (${item ? item.mainGroup : 'เวชภัณฑ์ยาและเวชภัณฑ์มิใช่ยา'}) รพ.สต.บ้านวังผา อบจ.ตาก`;
 
-  if (!item || !per.valid) {
-    tbody.innerHTML = '';
-    return;
-  }
+  if (!item || !per.valid) { tbody.innerHTML = ''; return; }
 
   $('rbName').innerText = item.name;
-  $('rbCat').innerText = item.mainGroup === 'เวชภัณฑ์ยา'
-    ? `${item.mainGroup} / ${item.category}`
-    : item.mainGroup;
+  $('rbCat').innerText = item.mainGroup === 'เวชภัณฑ์ยา' ? `${item.mainGroup} / ${item.category}` : item.mainGroup;
 
-  // ใช้ปีงบประมาณที่ตรงกับวันที่เริ่มรายงาน
   const fy = fyOf(per.from);
   const fyRangeNow = fyRange(fy);
-
-  // แยกยอดตาม Lot No. และหน่วยนับ
-  const lotKey = (lot, unit) => JSON.stringify([
-    String(lot || '-').trim(),
-    String(unit || 'หน่วย').trim()
-  ]);
-
+  const lotKey = (lot, unit) => JSON.stringify([String(lot || '-').trim(), String(unit || 'หน่วย').trim()]);
   const lots = {};
 
   function getLot(lotNo, unit) {
-    const lot = String(lotNo || '-').trim();
-    const u = String(unit || 'หน่วย').trim();
-    const key = lotKey(lot, u);
-
-    if (!lots[key]) {
-      lots[key] = {
-        lot: lot,
-        unit: u,
-        qty: 0,
-        price: 0
-      };
-    }
+    const lot = String(lotNo || '-').trim(), u = String(unit || 'หน่วย').trim(), key = lotKey(lot, u);
+    if (!lots[key]) lots[key] = { lot: lot, unit: u, qty: 0, price: 0 };
     return lots[key];
   }
 
-  // เรียงเหตุการณ์ตามวัน: ยกมาก่อน แล้วจึงเรียงตามเลขรายการ
   const events = [];
+  (IDX.open[item.id] || []).filter(o => String(o.fiscalYear) === String(fy)).forEach(o => {
+    events.push({ kind: 'open', date: effOpenDate(o), src: o.sourceOrDest || 'ยอดยกมา', doc: '-', lot: o.lotNo || '-', unit: o.unit || 'หน่วย', exp: o.expDate || '', inQ: Number(o.qty) || 0, outQ: 0, price: Number(o.unitPrice) || 0, id: o.openId || '' });
+  });
+  (IDX.tx[item.id] || []).filter(t => t.date >= fyRangeNow.from && t.date <= fyRangeNow.to).forEach(t => {
+    events.push({ kind: 'tx', date: t.date, src: t.sourceOrDest || '-', doc: t.docRef || '-', lot: t.lotNo || '-', unit: t.unit || 'หน่วย', exp: t.expDate || '', inQ: t.type === 'รับเข้า' ? Number(t.qty) || 0 : 0, outQ: t.type === 'จ่ายออก' ? Number(t.qty) || 0 : 0, price: Number(t.unitPrice) || 0, id: t.txId || '' });
+  });
 
-  (IDX.open[item.id] || [])
-    .filter(o => String(o.fiscalYear) === String(fy))
-    .forEach(o => {
-      const date = effOpenDate(o);
-      events.push({
-        kind: 'open',
-        date: date,
-        src: o.sourceOrDest || 'ยอดยกมา',
-        doc: '-',
-        lot: o.lotNo || '-',
-        unit: o.unit || 'หน่วย',
-        exp: o.expDate || '',
-        inQ: Number(o.qty) || 0,
-        outQ: 0,
-        price: Number(o.unitPrice) || 0,
-        id: o.openId || ''
-      });
-    });
+  events.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'open' ? -1 : 1) - (b.kind === 'open' ? -1 : 1) || String(a.id).localeCompare(String(b.id)));
 
-  (IDX.tx[item.id] || [])
-    .filter(t => t.date >= fyRangeNow.from && t.date <= fyRangeNow.to)
-    .forEach(t => {
-      events.push({
-        kind: 'tx',
-        date: t.date,
-        src: t.sourceOrDest || '-',
-        doc: t.docRef || '-',
-        lot: t.lotNo || '-',
-        unit: t.unit || 'หน่วย',
-        exp: t.expDate || '',
-        inQ: t.type === 'รับเข้า' ? Number(t.qty) || 0 : 0,
-        outQ: t.type === 'จ่ายออก' ? Number(t.qty) || 0 : 0,
-        price: Number(t.unitPrice) || 0,
-        id: t.txId || ''
-      });
-    });
-
-  events.sort((a, b) =>
-    a.date.localeCompare(b.date) ||
-    (a.kind === 'open' ? -1 : 1) - (b.kind === 'open' ? -1 : 1) ||
-    String(a.id).localeCompare(String(b.id))
-  );
-
-  // คำนวณยอดก่อนวันเริ่มรายงานแยกตาม Lot
   events.filter(e => e.date < per.from).forEach(e => {
     const lot = getLot(e.lot, e.unit);
-
-    if (e.kind === 'open' || e.inQ > 0) {
-      lot.qty += e.inQ;
-      lot.price = e.price;
-    } else if (e.outQ > 0) {
-      lot.qty -= e.outQ;
-    }
+    if (e.kind === 'open' || e.inQ > 0) { lot.qty += e.inQ; lot.price = e.price; }
+    else if (e.outQ > 0) { lot.qty -= e.outQ; }
   });
 
-  let html = '';
-  let seq = 0;
-  let openingValue = 0;
+  let html = '', seq = 0, openingValue = 0;
+  Object.values(lots).filter(lot => Math.abs(lot.qty) > 1e-9).sort((a, b) => a.lot.localeCompare(b.lot)).forEach(lot => {
+    const value = lot.qty * lot.price;
+    openingValue += value;
+    html += `<tr class="table-light fw-bold"><td></td><td>${esc(toThaiShortDate(per.from))}</td><td class="text-start">ยอดยกมาต้นงวด</td><td>-</td><td><code>${esc(lot.lot)}</code></td><td>-</td><td>${esc(lot.unit)}</td><td>-</td><td>-</td><td>${r3(lot.qty)}</td><td class="text-end">${lot.price.toFixed(2)}</td><td class="text-end">${value.toFixed(2)}</td></tr>`;
+  });
 
-  // แสดงยอดยกมาต้นงวดแยกแต่ละ Lot
-  Object.values(lots)
-    .filter(lot => Math.abs(lot.qty) > 1e-9)
-    .sort((a, b) => a.lot.localeCompare(b.lot))
-    .forEach(lot => {
-      const value = lot.qty * lot.price;
-      openingValue += value;
-      html += `<tr class="table-light fw-bold">
-        <td></td>
-        <td>${esc(toThaiShortDate(per.from))}</td>
-        <td class="text-start">ยอดยกมาต้นงวด</td>
-        <td>-</td>
-        <td><code>${esc(lot.lot)}</code></td>
-        <td>-</td>
-        <td>${esc(lot.unit)}</td>
-        <td>-</td>
-        <td>-</td>
-        <td>${r3(lot.qty)}</td>
-        <td class="text-end">${lot.price.toFixed(2)}</td>
-        <td class="text-end">${value.toFixed(2)}</td>
-      </tr>`;
-    });
-
-  // แสดงรายการเคลื่อนไหวในช่วงที่เลือก โดยคงยอดและราคาแยกตาม Lot
   events.filter(e => e.date >= per.from && e.date <= per.to).forEach(e => {
     const lot = getLot(e.lot, e.unit);
-
-    if (e.kind === 'open' || e.inQ > 0) {
-      lot.qty += e.inQ;
-      lot.price = e.price;
-    } else if (e.outQ > 0) {
-      lot.qty -= e.outQ;
-    }
-
+    if (e.kind === 'open' || e.inQ > 0) { lot.qty += e.inQ; lot.price = e.price; }
+    else if (e.outQ > 0) { lot.qty -= e.outQ; }
     const displayPrice = e.outQ > 0 ? lot.price : e.price;
     const value = lot.qty * lot.price;
-
-    html += `<tr>
-      <td>${++seq}</td>
-      <td>${esc(toThaiShortDate(e.date))}</td>
-      <td class="text-start">${esc(e.src)}</td>
-      <td>${esc(e.doc)}</td>
-      <td><code>${esc(e.lot)}</code></td>
-      <td>${esc(e.exp ? toThaiShortDate(e.exp) : '-')}</td>
-      <td>${esc(e.unit)}</td>
-      <td>${e.inQ ? e.inQ + (e.kind === 'open' ? ' (ยกมา)' : '') : '-'}</td>
-      <td>${e.outQ || '-'}</td>
-      <td class="fw-bold">${r3(lot.qty)}</td>
-      <td class="text-end">${displayPrice.toFixed(2)}</td>
-      <td class="text-end">${value.toFixed(2)}</td>
-    </tr>`;
+    html += `<tr><td>${++seq}</td><td>${esc(toThaiShortDate(e.date))}</td><td class="text-start">${esc(e.src)}</td><td>${esc(e.doc)}</td><td><code>${esc(e.lot)}</code></td><td>${esc(e.exp ? toThaiShortDate(e.exp) : '-')}</td><td>${esc(e.unit)}</td><td>${e.inQ ? e.inQ + (e.kind === 'open' ? ' (ยกมา)' : '') : '-'}</td><td>${e.outQ || '-'}</td><td class="fw-bold">${r3(lot.qty)}</td><td class="text-end">${displayPrice.toFixed(2)}</td><td class="text-end">${value.toFixed(2)}</td></tr>`;
   });
 
-  // สรุปยอดปลายงวด โดยรวมมูลค่าจากแต่ละ Lot
   const endingLots = Object.values(lots).filter(lot => Math.abs(lot.qty) > 1e-9);
   const endingQty = r3(endingLots.reduce((sum, lot) => sum + lot.qty, 0));
   const endingValue = endingLots.reduce((sum, lot) => sum + lot.qty * lot.price, 0);
 
-  html += `<tr class="table-dark fw-bold">
-    <td colspan="9" class="text-end">คงเหลือสิ้นงวดรวมทุก Lot</td>
-    <td>${endingQty}</td>
-    <td></td>
-    <td class="text-end">${endingValue.toFixed(2)}</td>
-  </tr>`;
-
+  html += `<tr class="table-dark fw-bold"><td colspan="9" class="text-end">คงเหลือสิ้นงวดรวมทุก Lot</td><td>${endingQty}</td><td></td><td class="text-end">${endingValue.toFixed(2)}</td></tr>`;
   tbody.innerHTML = html;
 }
 
-// ---------- มูลค่าคงคลัง (แยกตาม Lot, ราคา, หน่วย, วันหมดอายุ) ----------
+// ---------- มูลค่าคงคลัง ----------
 function toggleOptMode() {
   const mode = val('optCycleMode');
   $('optWrapFY').classList.toggle('d-none', mode !== 'yearly');
@@ -1498,7 +1352,6 @@ function renderOPT() {
     
     Object.keys(subCategories).sort((a, b) => a.localeCompare(b, 'th')).forEach(cat => {
       const list = subCategories[cat];
-      
       list.sort((a, b) => {
         const nameA = String(a.it.name || '').trim().toLowerCase();
         const nameB = String(b.it.name || '').trim().toLowerCase();
@@ -1508,8 +1361,7 @@ function renderOPT() {
       });
 
       html += `<tr class="table-secondary fw-bold"><td colspan="9">หมวดหมู่ย่อย: ${esc(cat)}</td></tr>`;
-      let subTotal = 0;
-      let subSeq = 0; // รีเซ็ตเลขลำดับเริ่มที่ 1 ใหม่ในแต่ละหมวดหมู่ย่อย
+      let subTotal = 0, subSeq = 0;
       
       list.forEach(x => {
         subSeq++;
@@ -1523,127 +1375,67 @@ function renderOPT() {
   });
   html += `<tr class="table-dark fw-bold"><td colspan="8" class="text-end">รวมมูลค่าวัสดุคงเหลือทั้งสิ้น (Grand Total)</td><td class="text-end text-warning">${money(grandTotal)}</td></tr>`;
   $('optBody').innerHTML = html;
+  applySettingsUI(); // อัปเดตชื่อผู้จัดทำ/ผู้รับรองให้แสดงผลถูกต้องเสมอ
 }
 
-// ---------- ใบเบิกยา (หลายรายการต่อใบ) ----------
-function isRequisitionTx(t) {
-  return !!t && t.type === 'จ่ายออก' && REQ_NOTE_RE.test(String(t.note || ''));
-}
-
+// ---------- เบิกยา ----------
+function isRequisitionTx(t) { return !!t && t.type === 'จ่ายออก' && REQ_NOTE_RE.test(String(t.note || '')); }
 function populateReqDropdown() {
-  const sel = $('reqItemSelect');
-  if (!sel) return;
-  const keep = sel.value;
-  const kw = String(val('reqFilter') || '').trim().toLowerCase();
-  const items = getActiveItems()
-    .filter(it => Number(it.currentStock) > 0)
+  const sel = $('reqItemSelect'); if (!sel) return;
+  const keep = sel.value, kw = String(val('reqFilter') || '').trim().toLowerCase();
+  const items = getActiveItems().filter(it => Number(it.currentStock) > 0)
     .filter(it => !kw || String(it.name || '').toLowerCase().includes(kw) || String(it.category || '').toLowerCase().includes(kw))
     .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'th'));
-
   sel.innerHTML = '<option value="">-- เลือกรายการยา/เวชภัณฑ์ (พบ ' + items.length + ' รายการ) --</option>';
   items.forEach(it => sel.add(new Option(`${it.name} (คงเหลือ ${it.currentStock} ${it.unit || 'หน่วย'})`, it.id)));
   sel.value = (keep && items.some(it => it.id === keep)) ? keep : '';
   updateReqMax();
 }
-
-function reqQtyInCart(itemId) {
-  return r3(reqCart.filter(l => l.itemId === itemId).reduce((s, l) => s + Number(l.qty || 0), 0));
-}
-
+function reqQtyInCart(itemId) { return r3(reqCart.filter(l => l.itemId === itemId).reduce((s, l) => s + Number(l.qty || 0), 0)); }
 function updateReqMax() {
   const item = itemMap()[val('reqItemSelect')];
   const qtyInput = $('reqQty'), hint = $('reqStockHint');
   if (!qtyInput || !hint) return;
-  if (!item) {
-    qtyInput.removeAttribute('max');
-    qtyInput.placeholder = 'จำนวนที่เบิก';
-    hint.innerText = '';
-    return;
-  }
-  const inCart = reqQtyInCart(item.id);
-  const remaining = r3(Math.max(0, Number(item.currentStock || 0) - inCart));
-  qtyInput.max = remaining;
-  qtyInput.placeholder = `เพิ่มได้สูงสุด ${remaining}`;
-  const lotText = (item.lots || []).slice()
-    .sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'))
-    .map(l => `${l.lot}${l.exp ? ' (หมดอายุ ' + toThaiShortDate(l.exp) + ')' : ''}: ${l.qty}`)
-    .join(', ');
+  if (!item) { qtyInput.removeAttribute('max'); qtyInput.placeholder = 'จำนวนที่เบิก'; hint.innerText = ''; return; }
+  const inCart = reqQtyInCart(item.id), remaining = r3(Math.max(0, Number(item.currentStock || 0) - inCart));
+  qtyInput.max = remaining; qtyInput.placeholder = `เพิ่มได้สูงสุด ${remaining}`;
+  const lotText = (item.lots || []).slice().sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999')).map(l => `${l.lot}${l.exp ? ' (หมดอายุ ' + toThaiShortDate(l.exp) + ')' : ''}: ${l.qty}`).join(', ');
   hint.innerText = `คงเหลือ ${item.currentStock} ${item.unit || 'หน่วย'} | อยู่ในใบนี้แล้ว ${inCart}` + (lotText ? ` | Lot: ${lotText}` : '');
 }
-
 function renderReqCart() {
-  const body = $('reqCartBody');
-  if (!body) return;
+  const body = $('reqCartBody'); if (!body) return;
   const map = itemMap();
-  if (!reqCart.length) {
-    body.innerHTML = '<tr><td colspan="5" class="text-center text-muted">ยังไม่ได้เพิ่มรายการ</td></tr>';
-    updateReqMax();
-    return;
-  }
+  if (!reqCart.length) { body.innerHTML = '<tr><td colspan="5" class="text-center text-muted">ยังไม่ได้เพิ่มรายการ</td></tr>'; updateReqMax(); return; }
   body.innerHTML = reqCart.map((line, index) => {
-    const item = map[line.itemId];
-    const over = item && line.qty > Number(item.currentStock || 0) + 1e-9;
-    return `<tr class="${over ? 'table-danger' : ''}">
-      <td class="text-center">${index + 1}</td>
-      <td>${esc(item ? item.name : line.itemId)}${over ? ' <span class="badge bg-danger">เกินคงเหลือ</span>' : ''}</td>
-      <td class="text-end fw-bold">${r3(line.qty)}</td>
-      <td>${esc(item ? (item.unit || 'หน่วย') : '-')}</td>
-      <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="removeReqLine(${index})">ลบ</button></td>
-    </tr>`;
+    const item = map[line.itemId], over = item && line.qty > Number(item.currentStock || 0) + 1e-9;
+    return `<tr class="${over ? 'table-danger' : ''}"><td class="text-center">${index + 1}</td><td>${esc(item ? item.name : line.itemId)}${over ? ' <span class="badge bg-danger">เกินคงเหลือ</span>' : ''}</td><td class="text-end fw-bold">${r3(line.qty)}</td><td>${esc(item ? (item.unit || 'หน่วย') : '-')}</td><td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="removeReqLine(${index})">ลบ</button></td></tr>`;
   }).join('');
   updateReqMax();
 }
-
 function addReqLine() {
-  const itemId = val('reqItemSelect');
-  const qty = Number(val('reqQty'));
-  const item = itemMap()[itemId];
+  const itemId = val('reqItemSelect'), qty = Number(val('reqQty')), item = itemMap()[itemId];
   if (!item) { alert('กรุณาเลือกรายการยา/เวชภัณฑ์'); return; }
   if (!(qty > 0) || !isFinite(qty)) { alert('กรุณาระบุจำนวนที่ต้องการเบิกให้ถูกต้อง'); return; }
-
-  const existing = reqCart.find(l => l.itemId === itemId);
-  const newTotal = r3((existing ? Number(existing.qty) : 0) + qty);
-  if (newTotal > Number(item.currentStock || 0) + 1e-9) {
-    alert(`จำนวนรวมที่เบิก ${item.name} (${newTotal}) เกินสต็อกคงเหลือ (${item.currentStock})`);
-    return;
-  }
-  if (existing) existing.qty = newTotal;
-  else reqCart.push({ itemId: itemId, qty: r3(qty) });
-
-  $('reqQty').value = '';
-  $('reqFilter').value = '';
-  populateReqDropdown();
-  $('reqItemSelect').value = '';
-  renderReqCart();
-  $('reqFilter').focus();
+  const existing = reqCart.find(l => l.itemId === itemId), newTotal = r3((existing ? Number(existing.qty) : 0) + qty);
+  if (newTotal > Number(item.currentStock || 0) + 1e-9) { alert(`จำนวนรวมที่เบิก ${item.name} (${newTotal}) เกินสต็อกคงเหลือ (${item.currentStock})`); return; }
+  if (existing) existing.qty = newTotal; else reqCart.push({ itemId: itemId, qty: r3(qty) });
+  $('reqQty').value = ''; $('reqFilter').value = ''; populateReqDropdown(); $('reqItemSelect').value = ''; renderReqCart(); $('reqFilter').focus();
 }
-
-function removeReqLine(index) {
-  if (index < 0 || index >= reqCart.length) return;
-  reqCart.splice(index, 1);
-  renderReqCart();
-}
-
+function removeReqLine(index) { if (index < 0 || index >= reqCart.length) return; reqCart.splice(index, 1); renderReqCart(); }
 function resetReqForm() {
-  const form = $('reqForm');
-  if (form) form.reset();
+  const form = $('reqForm'); if (form) form.reset();
   reqCart = [];
   const rg = fyRange(activeFY()), t = todayISO();
   $('reqDate').value = t < rg.from ? rg.from : (t > rg.to ? rg.to : t);
   $('reqUser').value = ME ? ME.name : '';
-  populateReqDropdown();
-  renderReqCart();
+  populateReqDropdown(); renderReqCart();
 }
-
 function submitRequisition(e) {
   e.preventDefault();
-  if (!reqCart.length) { alert('กรุณาเพิ่มรายการยา/เวชภัณฑ์ในใบเบิกก่อนบันทึก (กดปุ่ม "เพิ่มรายการ")'); return; }
-  const date = val('reqDate');
-  const rg = fyRange(activeFY());
+  if (!reqCart.length) { alert('กรุณาเพิ่มรายการยา/เวชภัณฑ์ในใบเบิกก่อนบันทึก'); return; }
+  const date = val('reqDate'), rg = fyRange(activeFY());
   if (!date || date < rg.from || date > rg.to) { alert('วันที่เบิกต้องอยู่ในปีงบประมาณ พ.ศ. ' + activeFY()); return; }
-
-  const map = itemMap();
-  const bad = reqCart.find(l => !map[l.itemId] || l.qty > Number(map[l.itemId].currentStock || 0) + 1e-9);
+  const map = itemMap(), bad = reqCart.find(l => !map[l.itemId] || l.qty > Number(map[l.itemId].currentStock || 0) + 1e-9);
   if (bad) { alert('มีรายการที่จำนวนเกินสต็อกคงเหลือ กรุณาตรวจสอบรายการที่ขึ้นสีแดง'); renderReqCart(); return; }
 
   if (!confirm(`ยืนยันบันทึกใบเบิก ${reqCart.length} รายการ ให้ "${val('reqDept').trim()}" และตัดสต็อก?`)) return;
