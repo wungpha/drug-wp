@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>ระบบบริหารเวชภัณฑ์ - โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.9)</title>
+  <title>ระบบบริหารเวชภัณฑ์ - โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.2.0)</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -66,7 +66,7 @@
     <div class="text-center mb-3">
       <div class="small fw-bold" style="color:var(--theme-primary);">องค์การบริหารส่วนจังหวัดตาก</div>
       <h5 class="fw-bold mb-1">ระบบบริหารเวชภัณฑ์</h5>
-      <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.9)</div>
+      <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.2.0)</div>
     </div>
     <div class="p-2 mb-2 rounded border bg-light d-flex align-items-center justify-content-between gap-2">
       <div class="small"><span class="fw-bold">Google Sheet:</span> <span id="loginSheetStatusText" class="text-muted">กำลังตรวจสอบ...</span></div>
@@ -582,7 +582,7 @@
  
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-const APP_VER = '1.1.9';
+const APP_VER = '1.2.0';
 const WORKER_URL = 'https://drug.wungpha.workers.dev';
 const K_TOKEN = 'WANGPHA_TOKEN_V119', K_THEME = 'WANGPHA_THEME_V119';
 const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -1750,6 +1750,19 @@ function importExcelFile() {
 
   return value;
 
+}
+function formatThaiDateInput(value) {
+  let cleaned = value.replace(/\D/g, '');
+  if (cleaned.length === 8) {
+    let d = parseInt(cleaned.substring(0, 2), 10);
+    let m = parseInt(cleaned.substring(2, 4), 10);
+    let y = parseInt(cleaned.substring(4, 8), 10);
+    const months = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${d} ${months[m]} ${y}`;
+    }
+  }
+  return value;
 }
 </script>
 </body>
