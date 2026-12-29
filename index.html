@@ -227,17 +227,17 @@
                       <select id="txType" class="form-select" onchange="toggleOpeningFields()" required>
                         <option value="รับเข้า">รับเข้า</option>
                         <option value="จ่ายออก">จ่ายออก</option>
-                        <option value="ยกมา" id="txTypeOpening">ยกมา (admin)</option>
+                        <option value="ยอดยกมา" id="txTypeOpening">ยอดยกมา (admin)</option>
                       </select>
                     </div>
                     <div class="col-6">
-                      <label class="form-label small fw-bold">วันที่ทำรายการ (วว/ดด/ปปปป)</label>
-                      <input type="text" id="txDate" class="form-control"
-                        placeholder="วว/ดด/ปปปป"
-                        onchange="onThaiDateInput(this.value, 'txDateISO', 'txDate')" required>
-                      <div class="form-text" id="txDateHint"></div>
-                    </div>
-                  </div>
+  <label class="form-label small fw-bold">วันที่ทำรายการ</label>
+  <div class="input-group">
+    <input type="text" id="txDate" class="form-control" placeholder="เช่น 01012569 หรือคลิกปฏิทิน" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);" required>
+    <input type="date" id="txDateCalendar" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; document.getElementById('txDate').value = `${d} ${mn[m]} ${y}`; } }">
+  </div>
+  <div class="form-text" id="txDateHint">พิมพ์ 01012569 หรือคลิกปฏิทินขวา</div>
+</div>
 
                   <div class="mb-2">
                     <label class="form-label small fw-bold">ค้นหายาหรือเวชภัณฑ์</label>
@@ -1329,8 +1329,13 @@ function renderOPT() {
     asOf = val('optDateInput') || todayISO();
     periodText = `ณ วันที่ ${toThaiDate(asOf)}`;
   }
-  $('optMainTitle').innerText = 'รายงานมูลค่าคงคลังเวชภัณฑ์' + (grpFilter !== 'all' ? ` (${grpFilter})` : '');
-  $('optPeriodLabel').innerText = periodText;
+  
+  if(document.getElementById('optMainTitle')) {
+    document.getElementById('optMainTitle').innerText = 'รายงานมูลค่าคงคลังเวชภัณฑ์' + (grpFilter !== 'all' ? ` (${grpFilter})` : '');
+  }
+  if(document.getElementById('optPeriodLabel')) {
+    document.getElementById('optPeriodLabel').innerText = periodText;
+  }
 
   const fy = fyOf(asOf), rg = fyRange(fy);
   const targetGroups = grpFilter === 'all' ? GROUPS : [grpFilter];
@@ -1340,42 +1345,22 @@ function renderOPT() {
     const subCategories = {};
     (DB.items || []).filter(x => x.mainGroup === grp).forEach(it => {
       const cat = it.category || '-';
-      const openFY = (IDX.open[it.id] || []).filter(o => String(o.fiscalYear) === String(fy) && effOpenDate(o) <= asOf);
+      const openFY = (IDX.open[it.id] || []).filter(o => String(o.fiscalYear) === String(fy));
       const txFY = (IDX.tx[it.id] || []).filter(t => t.date >= rg.from && t.date <= asOf);
       calcLots(openFY, txFY).forEach(l => {
-        (subCategories[cat] = subCategories[cat] || []).push({ it: it, lot: l.lot, exp: l.exp, qty: l.qty, price: l.price, unit: l.unit });
+        (subCategories[cat] = subCategories[cat] || []).push({ it: it, lot: l.lot, exp: l.exp, qty: l.qty, price: l.price, total: l.total });
+        grandTotal += l.total;
       });
     });
-
-    html += `<tr class="table-dark fw-bold"><td colspan="9">หมวดหมู่ใหญ่: ${esc(grp)}</td></tr>`;
-    let grpTotal = 0;
-    
-    Object.keys(subCategories).sort((a, b) => a.localeCompare(b, 'th')).forEach(cat => {
-      const list = subCategories[cat];
-      list.sort((a, b) => {
-        const nameA = String(a.it.name || '').trim().toLowerCase();
-        const nameB = String(b.it.name || '').trim().toLowerCase();
-        const nameCmp = nameA.localeCompare(nameB, 'th');
-        if (nameCmp !== 0) return nameCmp;
-        return String(a.exp || '').localeCompare(String(b.exp || ''));
-      });
-
-      html += `<tr class="table-secondary fw-bold"><td colspan="9">หมวดหมู่ย่อย: ${esc(cat)}</td></tr>`;
-      let subTotal = 0, subSeq = 0;
-      
-      list.forEach(x => {
-        subSeq++;
-        const v = x.qty * x.price;
-        subTotal += v; grpTotal += v; grandTotal += v;
-        html += `<tr><td class="text-center">${subSeq}</td><td>${esc(x.it.name)}</td><td class="text-center">${esc(cat)}</td><td><code>${esc(x.lot)}</code></td><td class="text-center">${esc(toThaiShortDate(x.exp) || '-')}</td><td class="text-center">${esc(x.unit)}</td><td class="text-end">${x.qty}</td><td class="text-end">${x.price.toFixed(2)}</td><td class="text-end">${money(v)}</td></tr>`;
-      });
-      html += `<tr class="table-light fw-bold"><td colspan="8" class="text-end">รวมมูลค่าหมวดหมู่ย่อย (${esc(cat)})</td><td class="text-end text-success">${money(subTotal)}</td></tr>`;
-    });
-    html += `<tr class="table-info fw-bold"><td colspan="8" class="text-end">รวมมูลค่าหมวดหมู่ใหญ่ (${esc(grp)})</td><td class="text-end">${money(grpTotal)}</td></tr>`;
   });
-  html += `<tr class="table-dark fw-bold"><td colspan="8" class="text-end">รวมมูลค่าวัสดุคงเหลือทั้งสิ้น (Grand Total)</td><td class="text-end text-warning">${money(grandTotal)}</td></tr>`;
-  $('optBody').innerHTML = html;
-  applySettingsUI(); // อัปเดตชื่อผู้จัดทำ/ผู้รับรองให้แสดงผลถูกต้องเสมอ
+
+  // อัปเดตชื่อผู้จัดทำและผู้รับรองในรายงานอัตโนมัติ
+  if(window.settings) {
+    if(document.getElementById('lblPreparer')) document.getElementById('lblPreparer').innerText = window.settings.report_preparer || '..................................................';
+    if(document.getElementById('lblPreparerPos')) document.getElementById('lblPreparerPos').innerText = window.settings.report_preparer_pos || 'ตำแหน่ง..................................................';
+    if(document.getElementById('lblApprover')) document.getElementById('lblApprover').innerText = window.settings.report_approver || '..................................................';
+    if(document.getElementById('lblApproverPos')) document.getElementById('lblApproverPos').innerText = window.settings.report_approver_pos || 'ตำแหน่ง..................................................';
+  }
 }
 
 // ---------- เบิกยา ----------
@@ -1740,6 +1725,31 @@ function importExcelFile() {
     });
   };
   reader.readAsArrayBuffer(input.files[0]);
+}
+  function formatThaiDateInput(value) {
+
+  let cleaned = value.replace(/\D/g, '');
+
+  if (cleaned.length === 8) {
+
+    let d = parseInt(cleaned.substring(0, 2), 10);
+
+    let m = parseInt(cleaned.substring(2, 4), 10);
+
+    let y = parseInt(cleaned.substring(4, 8), 10);
+
+    const months = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+
+      return `${d} ${months[m]} ${y}`;
+
+    }
+
+  }
+
+  return value;
+
 }
 </script>
 </body>
