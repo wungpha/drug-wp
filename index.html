@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบบริหารเวชภัณฑ์ - โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.7)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --theme-primary: #00695c; --theme-secondary: #00897b; --theme-accent: #e0f2f1; --theme-bg: #f4f9f8; }
+    body.theme-moph { --theme-primary: #00695c; --theme-secondary: #00897b; --theme-accent: #e0f2f1; --theme-bg: #f4f9f8; }
+    body.theme-navy { --theme-primary: #1e3a5f; --theme-secondary: #2b547e; --theme-accent: #dbeafe; --theme-bg: #f1f5f9; }
+    body.theme-burgundy { --theme-primary: #4a1525; --theme-secondary: #6b1d34; --theme-accent: #fce7f3; --theme-bg: #f6f3f4; }
+
+    body { font-family: 'Sarabun', sans-serif; background-color: var(--theme-bg); color: #1e293b; margin: 0; }
+    .login-overlay { position: fixed; inset: 0; z-index: 2000; background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-secondary) 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .login-card { width: 100%; max-width: 430px; background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 12px 30px rgba(0,0,0,0.2); border-top: 5px solid var(--theme-primary); }
+    .app-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
+    .official-header-full { width: 100%; background: linear-gradient(90deg, #00695c 0%, #00796b 35%, #4db6ac 70%, #e0f2f1 90%, #ffffff 100%); border-bottom: 3px solid #004d40; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 2px 8px rgba(0, 105, 92, 0.15); }
+    .office-brand-wrap { display: flex; align-items: center; gap: 14px; }
+    .office-logo-circle { width: 62px; height: 62px; min-width: 62px; border-radius: 50%; background-color: #fff; border: 2px solid #fff; padding: 0; overflow: hidden; object-fit: cover; display: block; box-shadow: 0 2px 6px rgba(0,0,0,0.22); }
+    .office-logo-placeholder { width: 62px; height: 62px; min-width: 62px; border-radius: 50%; background: #fff; color: #00695c; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.22); }
+    .header-title-area { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.28); }
+    .header-fiscal-pill { background: rgba(255,255,255,0.92); color: #004d40; border: 1px solid #80cbc4; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.98rem; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .app-body-shell { display: flex; flex: 1; }
+    .sidebar { width: 260px; min-width: 260px; background: linear-gradient(180deg, #00695c 0%, #00796b 100%); color: #fff; border-right: 1px solid #004d40; display: flex; flex-direction: column; padding: 16px 12px; }
+    .sidebar-caption { color: #b2dfdb; font-size: 0.82rem; font-weight: 700; padding: 0 10px 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.18); margin-bottom: 10px; }
+    .sidebar .menu-btn { width: 100%; text-align: left; border: 0; background: transparent; color: #fff; padding: 10px 14px; border-radius: 8px; margin-bottom: 6px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: all 0.15s ease; }
+    .sidebar .menu-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .sidebar .menu-btn.active { background: #fff; color: #00695c; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+    .main-area { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; overflow-x: auto; }
+    .content-grow { flex: 1; }
+    .card-box { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
+    .exp-danger-row { background-color: #fee2e2 !important; color: #7f1d1d; }
+    .exp-warn-row { background-color: #fef9c3 !important; color: #713f12; }
+    .sign-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 28px; }
+    .sign-table td { width: 50%; vertical-align: top; text-align: center; padding: 8px 16px; border: none !important; }
+    .sign-line-row { margin-bottom: 6px; white-space: nowrap; }
+    .sign-dots { display: inline-block; min-width: 190px; border-bottom: 1px dotted #1e293b; height: 1.1em; vertical-align: bottom; }
+    .sign-name-row { font-weight: 700; margin-bottom: 4px; word-break: break-word; }
+    .sign-pos-row { white-space: pre-line; line-height: 1.45; max-width: 340px; margin: 0 auto; word-break: break-word; }
+    .bottom-dock { background: #fff; border-top: 3px solid var(--theme-primary); border-radius: 12px; padding: 12px 16px; margin-top: 20px; box-shadow: 0 -1px 6px rgba(0,0,0,0.04); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .toast-box { position: fixed; right: 16px; bottom: 16px; z-index: 3000; max-width: 400px; }
+    .user-chip { font-size: .8rem; color: #b2dfdb; padding: 0 10px 10px; }
+    @media print {
+      .login-overlay, .sidebar, .bottom-dock, .no-print, .official-header-full, .toast-box, #warnBanner { display: none !important; }
+      .main-area { padding: 0 !important; width: 100% !important; margin: 0 !important; }
+      .card-box { box-shadow: none !important; padding: 0 !important; margin: 0 !important; border: none !important; }
+      table.report-grid { width: 100% !important; border-collapse: collapse !important; font-size: 9pt !important; table-layout: auto !important; }
+      table.report-grid th, table.report-grid td { border: 1px solid #000 !important; padding: 3px 4px !important; white-space: nowrap !important; overflow: hidden !important; }
+      .sign-table td { border: none !important; }
+      body { background-color: #fff !important; }
+    }
+  </style>
+</head>
+<body class="theme-moph">
+<div id="toastBox" class="toast-box"></div>
+
+<!-- ล็อกอิน -->
+<div id="loginScreen" class="login-overlay">
+  <div class="login-card">
+    <div class="text-center mb-3">
+      <div class="small fw-bold" style="color:var(--theme-primary);">องค์การบริหารส่วนจังหวัดตาก</div>
+      <h5 class="fw-bold mb-1">ระบบบริหารเวชภัณฑ์</h5>
+      <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.1.7)</div>
+    </div>
+    <div class="p-2 mb-2 rounded border bg-light d-flex align-items-center justify-content-between gap-2">
+      <div class="small"><span class="fw-bold">Google Sheet:</span> <span id="loginSheetStatusText" class="text-muted">กำลังตรวจสอบ...</span></div>
+      <span id="loginSheetBadge" class="badge bg-warning text-dark">กำลังเชื่อม</span>
+    </div>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="mb-3"><label class="form-label small fw-bold">ชื่อผู้ใช้งาน</label>
+        <input type="text" id="loginUsername" class="form-control" autocomplete="username" required></div>
+      <div class="mb-2"><label class="form-label small fw-bold">รหัสผ่าน</label>
+        <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" required></div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="showPasswordChk" onchange="toggleLoginPassword()">
+        <label class="form-check-label small" for="showPasswordChk">ดูรหัสผ่านที่กรอก</label>
+      </div>
+      <div id="loginError" class="text-danger small fw-bold mb-2"></div>
+      <button type="submit" class="btn btn-success w-100 fw-bold" id="btnLogin">เข้าสู่ระบบ</button>
+    </form>
+  </div>
+</div>
+
+<div id="mainAppShell" class="app-wrapper d-none">
+  <header class="official-header-full">
+    <div class="office-brand-wrap">
+      <img id="headerOfficeLogo" src="" alt="โลโก้" class="office-logo-circle d-none">
+      <div id="headerOfficePlaceholder" class="office-logo-placeholder">รพ.สต.</div>
+      <div class="header-title-area">
+        <div class="small fw-bold opacity-90">ระบบบริหารเวชภัณฑ์</div>
+        <h4 class="fw-bold mb-0" id="headerClinicName">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา</h4>
+        <div class="small fw-semibold opacity-95" id="headerOrgName">องค์การบริหารส่วนจังหวัดตาก</div>
+      </div>
+    </div>
+    <div class="header-fiscal-pill">ปีงบประมาณ พ.ศ. <span id="topFiscal">-</span></div>
+  </header>
+
+  <div class="app-body-shell">
+    <aside class="sidebar">
+      <div class="sidebar-caption">เมนูระบบบริหารเวชภัณฑ์</div>
+      <button type="button" class="menu-btn active" onclick="showPage('dashboard', this)">📊 หน้าแรก (Dashboard)</button>
+      <button type="button" class="menu-btn" onclick="showPage('items', this)">💊 ทะเบียนยาและเวชภัณฑ์</button>
+      <button type="button" class="menu-btn" onclick="showPage('tx', this)">🔄 บันทึก รับ จ่าย</button>
+      <button type="button" class="menu-btn" onclick="showPage('rb301', this)">📒 Stock Card (รบ.301)</button>
+      <button type="button" class="menu-btn" onclick="showPage('opt', this)">📄 มูลค่าคงคลัง</button>
+      <button type="button" class="menu-btn" onclick="showPage('requisition', this)">📦 เบิกยา (เบิกย่อย)</button>
+      <button type="button" class="menu-btn admin-only" id="sideNavSettings" onclick="showPage('settings', this)">⚙️ การตั้งค่า</button>
+      <div class="mt-auto pt-3" style="border-top:1px solid rgba(255,255,255,0.2);">
+        <div class="user-chip" id="userChip"></div>
+        <button type="button" class="btn btn-light btn-sm w-100 fw-bold text-dark" onclick="logoutSystem()">ออกจากระบบ</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="content-grow">
+        <div id="warnBanner" class="alert alert-warning d-none no-print small"></div>
+
+        <!-- 1. DASHBOARD -->
+        <section id="page-dashboard" class="app-page">
+          <div class="small text-muted mb-2" id="dashFY"></div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4"><div class="card-box border-start border-4 border-success">
+              <div class="text-muted small">รายการยาคงเหลือ ณ ปัจจุบัน</div>
+              <h3 class="fw-bold text-success mb-0" id="dashActiveCount">0 รายการ</h3>
+              <div class="small text-muted" id="dashTotalValue">มูลค่าคงคลัง 0.00 บาท</div></div></div>
+            <div class="col-md-4"><div class="card-box border-start border-4 border-danger">
+              <div class="text-muted small">ยาใกล้หมดอายุ (≤3 เดือน แดง / ≤6 เดือน เหลือง)</div>
+              <h3 class="fw-bold text-danger mb-0" id="dashExpCount">0 รายการ</h3>
+              <div class="small text-muted" id="dashExpDetail"></div></div></div>
+            <div class="col-md-4"><div class="card-box border-start border-4 border-dark">
+              <div class="text-muted small">ยาหมดสต๊อก / ต่ำกว่าจุดสั่งซื้อ</div>
+              <h3 class="fw-bold text-dark mb-0" id="dashZeroCount">0 รายการ</h3>
+              <div class="small text-muted" id="dashLowDetail"></div></div></div>
+          </div>
+          <div class="card-box">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">🚨 ระบบเฝ้าระวังยาหมดอายุ</h6>
+              <div><span class="badge bg-danger me-1">ภายใน 3 เดือน</span><span class="badge bg-warning text-dark">ภายใน 6 เดือน</span></div>
+            </div>
+            <div class="table-responsive"><table class="table table-bordered table-sm align-middle">
+              <thead class="table-light"><tr><th style="width:70px;">ลำดับที่</th><th>ชื่อยา / เวชภัณฑ์</th><th>หมวดหมู่ใหญ่ / ย่อย</th><th class="text-end">คงเหลือ</th><th>วันหมดอายุ</th><th>สถานะเตือน</th></tr></thead>
+              <tbody id="dashExpBody"></tbody></table></div>
+          </div>
+          <div class="row g-3">
+            <div class="col-lg-7"><div class="card-box">
+              <h6 class="fw-bold mb-2">📦 รายการยาและเวชภัณฑ์คงเหลือ ณ ปัจจุบัน</h6>
+              <div class="table-responsive"><table class="table table-striped table-sm align-middle">
+                <thead class="table-light"><tr><th style="width:65px;">ลำดับที่</th><th>ชื่อยา / เวชภัณฑ์</th><th>หมวดหมู่</th><th class="text-end">คงเหลือ</th></tr></thead>
+                <tbody id="dashStockBody"></tbody></table></div></div></div>
+            <div class="col-lg-5"><div class="card-box">
+              <h6 class="fw-bold text-danger mb-2">⚠️ ยาหมดสต๊อก / ต่ำกว่าขั้นต่ำ</h6>
+              <div class="table-responsive"><table class="table table-bordered table-sm align-middle">
+                <thead class="table-light"><tr><th style="width:65px;">ลำดับที่</th><th>ชื่อยา / เวชภัณฑ์</th><th class="text-end">คงเหลือ</th><th class="text-end">ขั้นต่ำ</th></tr></thead>
+                <tbody id="dashZeroBody"></tbody></table></div></div></div>
+          </div>
+        </section>
+
+        <!-- 2. ทะเบียนยา -->
+        <section id="page-items" class="app-page d-none">
+          <div class="card-box">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0" style="color:var(--theme-primary);">💊 ทะเบียนยาและเวชภัณฑ์</h5>
+              <button type="button" class="btn btn-success btn-sm fw-bold admin-only" onclick="openItemModal('')">➕ เพิ่มรายการยา / เวชภัณฑ์</button>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-4"><input type="text" id="itemSearch" class="form-control" placeholder="🔍 ค้นหาชื่อยา/เวชภัณฑ์..." oninput="renderItemsPage();"></div>
+              <div class="col-md-4">
+                <select id="itemMainFilter" class="form-select" onchange="renderItemsPage();">
+                  <option value="">-- ทุกหมวดหมู่ใหญ่ (ทั้งหมด) --</option>
+                  <option value="เวชภัณฑ์ยา">เวชภัณฑ์ยา</option>
+                  <option value="เวชภัณฑ์ไม่ใช่ยา">เวชภัณฑ์ไม่ใช่ยา</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <select id="itemCategoryFilter" class="form-select" onchange="renderItemsPage();">
+                  <option value="">-- ทุกหมวดหมู่ย่อย (ทั้งหมด) --</option>
+                  <option value="ยาเม็ด - ยาผง">ยาเม็ด - ยาผง</option><option value="ยาน้ำ">ยาน้ำ</option>
+                  <option value="ยาใช้ภายนอก">ยาใช้ภายนอก</option><option value="ยาฉีด">ยาฉีด</option>
+                  <option value="ยาคุมกำเนิด">ยาคุมกำเนิด</option><option value="น้ำเกลือ">น้ำเกลือ</option>
+                  <option value="ยาสมุนไพร">ยาสมุนไพร</option><option value="วัสดุเภสัชกรรม">วัสดุเภสัชกรรม</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover align-middle" id="itemsTable">
+                <thead class="table-light"><tr>
+                  <th class="text-center" style="width:60px;">ลำดับ</th><th>ชื่อรายการยา/เวชภัณฑ์</th><th>หมวดหมู่ใหญ่</th><th>หมวดหมู่ย่อย</th>
+                  <th class="text-end">คงเหลือรวม</th>
+                  <th class="text-center" style="width:120px;" id="itemActionHeader">จัดการ</th></tr></thead>
+                <tbody id="itemsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. บันทึก รับ จ่าย -->
+        <section id="page-tx" class="app-page d-none">
+          <div class="row g-3">
+            <div class="col-lg-5">
+              <div class="card-box">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold mb-0" style="color:var(--theme-primary);" id="txFormTitle">บันทึก รับ จ่าย และยอดยกมา</h6>
+                  <span id="txSyncBadge" class="badge bg-secondary" style="font-size:0.75rem;">⚪ พร้อมบันทึก</span>
+                </div>
+                <div class="p-2 mb-3 rounded border" style="background-color:#f0fdf4;border-color:#86efac !important;">
+                  <div class="small fw-bold text-success">ปีงบประมาณ พ.ศ.: <span id="txFYLabel">-</span></div>
+                  <div class="small text-muted" id="txFYRange"></div>
+                  <div class="input-group input-group-sm mt-2 admin-only">
+                    <input type="number" id="txFiscalYear" class="form-control fw-bold" placeholder="เช่น 2571">
+                    <button type="button" class="btn btn-outline-success fw-bold" onclick="saveTxFiscalYear()">เปลี่ยนปี</button>
+                    <button type="button" class="btn btn-success fw-bold" id="btnCloseFY" onclick="closeFY()">ปิดงวดและยกยอด</button>
+                  </div>
+                </div>
+                <form id="txForm" onsubmit="submitTx(event)">
+  <input type="hidden" id="txEditId">
+  <input type="hidden" id="txDateISO">
+
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <label class="form-label small fw-bold">ประเภทรายการ</label>
+      <select id="txType" class="form-select" onchange="toggleOpeningFields()" required>
+        <option value="รับเข้า">รับเข้า</option>
+        <option value="จ่ายออก">จ่ายออก</option>
+        <option value="ยกมา" id="txTypeOpening">ยกมา (admin)</option>
+      </select>
+    </div>
+    <div class="col-6">
+      <label class="form-label small fw-bold">วันที่ทำรายการ (วว/ดด/ปปปป)</label>
+      <input type="text" id="txDate" class="form-control"
+        placeholder="วว/ดด/ปปปป"
+        onchange="onThaiDateInput(this.value, 'txDateISO', 'txDate')" required>
+      <div class="form-text" id="txDateHint"></div>
+    </div>
+  </div>
+
+  <div class="mb-2">
+    <label class="form-label small fw-bold">ค้นหายาหรือเวชภัณฑ์</label>
+    <input type="text" id="txFilterDropdown"
+      class="form-control form-control-sm mb-1"
+      placeholder="พิมพ์เพื่อกรองรายการ..."
+      autocomplete="off" oninput="populateTxDropdown()">
+    <select id="txItemSelect" class="form-select"
+      onchange="onSelectTxItem()" required></select>
+    <div class="form-text fw-bold text-success" id="txItemInfo"></div>
+  </div>
+
+  <div class="row g-2 mb-2">
+  <div class="col-6">
+    <label class="form-label small fw-bold">จำนวน</label>
+    <input type="number" id="txQty" class="form-control"
+      step="any" min="0.001" required>
+  </div>
+  <div class="col-6">
+    <label class="form-label small fw-bold">หน่วยนับ</label>
+    <select id="txUnit" class="form-select" required>
+  <option value="">-- เลือกหน่วยนับ --</option>
+  <option value="กล่อง">กล่อง</option>
+  <option value="แพ็ค">แพ็ค</option>
+  <option value="ขวด">ขวด</option>
+  <option value="หลอด">หลอด</option>
+  <option value="เม็ด">เม็ด</option>
+  <option value="ถุง">ถุง</option>
+  <option value="แผง">แผง</option>
+  <option value="Amp">Amp</option>
+  <option value="Vial">Vial</option>
+  <option value="กระปุก">กระปุก</option>
+  <option value="ชิ้น">ชิ้น</option>
+  <option value="อัน">อัน</option>
+</select>
+  </div>
+</div>
+
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <label class="form-label small fw-bold">ราคาต่อหน่วย (บาท)</label>
+      <input type="number" id="txPrice" class="form-control"
+        step="0.01" min="0" required>
+    </div>
+    <div class="col-6">
+      <label class="form-label small fw-bold">Lot No.</label>
+      <input type="text" id="txLot" class="form-control" required>
+    </div>
+  </div>
+
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <label class="form-label small fw-bold mb-0">วันหมดอายุ</label>
+        <div class="btn-group btn-group-sm" role="group">
+  <button type="button" class="btn btn-outline-success active py-0 px-2" id="btnModeEN" onclick="setExpMode('EN')">ค.ศ.</button>
+  <button type="button" class="btn btn-outline-secondary py-0 px-2" id="btnModeTH" onclick="setExpMode('TH')">พ.ศ.</button>
+</div>
+      </div>
+      <input type="text" id="txExp" class="form-control" placeholder="31/12/2569">
+    </div>
+    <div class="col-6">
+      <label class="form-label small fw-bold">เลขที่เอกสาร</label>
+      <input type="text" id="txDoc" class="form-control" placeholder="เช่น บ.01/2570">
+    </div>
+  </div>
+
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
+      <input type="text" id="txSource" class="form-control">
+    </div>
+    <div class="col-6">
+      <label class="form-label small fw-bold">ผู้บันทึก</label>
+      <input type="text" id="txRecorder" class="form-control">
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-success flex-fill" id="btnSubmitTx">
+      บันทึกข้อมูล
+    </button>
+    <button type="button" class="btn btn-outline-secondary"
+      id="btnCancelEdit" onclick="resetTxForm()">ล้างฟอร์ม</button>
+  </div>
+</form>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="card-box">
+                <h6 class="fw-bold mb-2">📋 ประวัติรับ-จ่ายและยอดยกมา (ปีงบประมาณปัจจุบัน)</h6>
+                <div class="mb-2"><input type="text" id="txHistorySearch" class="form-control form-control-sm" placeholder="🔍 ค้นหาด้วยวันที่ (เช่น 2567 หรือ 15/05/2567) หรือชื่อยา..." oninput="renderTxHistory()"></div>
+                <div class="table-responsive" style="max-height:480px; overflow-y:auto;">
+                  <table class="table table-bordered table-sm align-middle small">
+                    <thead class="table-light"><tr>
+                      <th style="width:40px;" class="text-center">ลำดับ</th><th>วันที่</th><th>ประเภท</th><th>รายการ</th>
+                      <th class="text-end">จำนวน</th><th>หน่วยนับ</th><th class="text-end">ราคา</th><th class="text-center">Lot No.</th>
+                      <th class="text-center">วันหมดอายุ</th><th>เลขที่เอกสาร</th><th>ผู้บันทึก</th>
+                      <th class="text-center admin-only" style="width:80px;">จัดการ</th></tr></thead>
+                    <tbody id="txHistoryBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Stock Card -->
+        <section id="page-rb301" class="app-page d-none">
+          <div class="card-box">
+            <div class="row g-2 mb-3 no-print">
+              <div class="col-lg-4">
+                <label class="form-label fw-bold small">เลือกรายการยา / เวชภัณฑ์</label>
+                <input type="text" id="rb301SearchInput" class="form-control form-control-sm mb-1" placeholder="พิมพ์ค้นหา..." onkeyup="populateRB301Dropdown(val('rb301Select')); renderRB301()">
+                <select id="rb301Select" class="form-select" onchange="renderRB301()"></select>
+              </div>
+              <div class="col-lg-6"><div id="rbPeriod"></div></div>
+              <div class="col-lg-2 d-flex align-items-end justify-content-end"><button type="button" class="btn btn-dark" onclick="window.print()">🖨️ พิมพ์</button></div>
+            </div>
+            <h5 class="text-center fw-bold mb-1" id="rb301ReportHeader"></h5>
+            <div class="text-center fw-bold mb-2" id="rb301MainGroupHeader"></div>
+            <div class="d-flex justify-content-between align-items-center mb-2 px-1 small" style="font-size:10pt;">
+              <div><strong>ชื่อรายการ:</strong> <span id="rbName">-</span></div>
+              <div><strong>หมวดหมู่:</strong> <span id="rbCat">-</span></div>
+            </div>
+            <div class="table-responsive"><table class="table table-bordered report-grid text-center align-middle small">
+              <thead><tr><th>ลำดับที่</th><th>วัน/เดือน/ปี</th><th>รับจาก / จ่ายให้</th><th>เลขที่เอกสาร</th><th>Lot No.</th><th>วันหมดอายุ</th><th>หน่วยนับ</th><th>รับ/ยกมา</th><th>จ่าย</th><th>คงเหลือ</th><th>ราคา/หน่วย</th><th>มูลค่าคงเหลือ</th></tr></thead>
+              <tbody id="rb301Body"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- 5. มูลค่าคงคลัง -->
+        <section id="page-opt" class="app-page d-none">
+          <div class="card-box">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <div><label class="fw-bold small d-block">หมวดหมู่ใหญ่:</label>
+                  <select id="optGroupFilter" class="form-select form-select-sm" style="width:160px;" onchange="renderOPT()">
+                    <option value="all">ทุกหมวดหมู่ (แยกหมวด)</option><option value="เวชภัณฑ์ยา">เวชภัณฑ์ยา</option><option value="เวชภัณฑ์ไม่ใช่ยา">เวชภัณฑ์ไม่ใช่ยา</option>
+                  </select></div>
+                <div><label class="fw-bold small d-block">รูปแบบช่วงเวลา:</label>
+                  <select id="optCycleMode" class="form-select form-select-sm" style="width:160px;" onchange="toggleOptMode(); renderOPT()">
+                    <option value="yearly">รายปีงบประมาณ พ.ศ.</option><option value="asof">ณ วันที่กำหนด</option>
+                  </select></div>
+                <div id="optWrapFY"><label class="fw-bold small d-block">ปีงบประมาณ (พ.ศ.):</label>
+                  <input type="number" id="optFYInput" class="form-control form-control-sm" style="width:110px;" onchange="renderOPT()"></div>
+                <div id="optWrapDate" class="d-none"><label class="fw-bold small d-block">คงเหลือ ณ วันที่:</label>
+                  <input type="date" id="optDateInput" class="form-control form-control-sm" style="width:160px;" onchange="renderOPT()"></div>
+              </div>
+              <button type="button" class="btn btn-dark" onclick="window.print()">🖨️ พิมพ์รายงาน</button>
+            </div>
+            <div class="text-end fw-bold">แบบ อปท. - วส</div>
+            <h5 class="text-center fw-bold mb-1" id="optMainTitle">รายงานมูลค่าคงคลังเวชภัณฑ์</h5>
+            <p class="text-center fw-bold mb-1" id="optOrgTitle"></p>
+            <p class="text-center fw-bold mb-3" id="optPeriodLabel">-</p>
+            <div class="table-responsive"><table class="table table-bordered report-grid align-middle small">
+              <thead class="table-light text-center"><tr><th>ลำดับที่</th><th>รายการยา / เวชภัณฑ์</th><th>หมวดหมู่ย่อย</th><th>Lot No.</th><th>วันหมดอายุ</th><th>หน่วยนับ</th><th>คงเหลือ</th><th>ราคาต่อหน่วย</th><th>มูลค่ารวม (บาท)</th></tr></thead>
+              <tbody id="optBody"></tbody></table></div>
+            <table class="sign-table small"><tr>
+              <td><div class="sign-line-row">ลงชื่อ <span class="sign-dots"></span> ผู้จัดทำรายงาน</div>
+                <div class="sign-name-row">(<span class="sigMakerName"></span>)</div><div class="sign-pos-row sigMakerPos"></div></td>
+              <td><div class="sign-line-row">ลงชื่อ <span class="sign-dots"></span> ผู้รับรอง</div>
+                <div class="sign-name-row">(<span class="sigApproverName"></span>)</div><div class="sign-pos-row sigApproverPos"></div></td>
+            </tr></table>
+          </div>
+        </section>
+
+        <!-- 6. เบิกยา (หลายรายการต่อใบ) -->
+        <section id="page-requisition" class="app-page d-none">
+          <div class="row g-3">
+            <div class="col-lg-5">
+              <div class="card-box">
+                <h6 class="fw-bold mb-1" style="color:var(--theme-primary);">📦 จัดทำใบเบิกยา / เวชภัณฑ์</h6>
+                <div class="small text-muted mb-3">เลขที่ใบเบิกออกให้อัตโนมัติเมื่อบันทึก (เช่น 001/2570) และตัดสต็อกจาก Lot ที่หมดอายุก่อน</div>
+                <form id="reqForm" onsubmit="submitRequisition(event)">
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">วันที่เบิก</label>
+                      <input type="date" id="reqDate" class="form-control" required>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">หน่วยงานที่เบิก</label>
+                      <input type="text" id="reqDept" class="form-control" placeholder="เช่น ห้องตรวจโรคทั่วไป" required>
+                    </div>
+                  </div>
+
+                  <div class="p-2 mb-2 rounded border bg-light">
+                    <label class="form-label small fw-bold">เลือกรายการยา / เวชภัณฑ์</label>
+                    <input type="text" id="reqFilter" class="form-control form-control-sm mb-1" placeholder="พิมพ์เพื่อกรองรายการ..." autocomplete="off" oninput="populateReqDropdown()">
+                    <select id="reqItemSelect" class="form-select" onchange="updateReqMax()">
+                      <option value="">-- เลือกรายการ --</option>
+                    </select>
+                    <div class="form-text" id="reqStockHint"></div>
+                    <div class="row g-2 mt-1">
+                      <div class="col-7">
+                        <input type="number" id="reqQty" class="form-control" step="any" min="0.001" placeholder="จำนวนที่เบิก"
+                          onkeydown="if (event.key === 'Enter') { event.preventDefault(); addReqLine(); }">
+                      </div>
+                      <div class="col-5">
+                        <button type="button" class="btn btn-outline-success w-100 fw-bold" onclick="addReqLine()">➕ เพิ่มรายการ</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="table-responsive mb-2">
+                    <table class="table table-bordered table-sm align-middle small">
+                      <thead class="table-light">
+                        <tr><th style="width:40px;" class="text-center">ที่</th><th>รายการในใบเบิกนี้</th><th class="text-end">จำนวน</th><th>หน่วย</th><th style="width:55px;"></th></tr>
+                      </thead>
+                      <tbody id="reqCartBody">
+                        <tr><td colspan="5" class="text-center text-muted">ยังไม่ได้เพิ่มรายการ</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">ผู้เบิก</label>
+                      <input type="text" id="reqUser" class="form-control" required>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">หมายเหตุ</label>
+                      <input type="text" id="reqNote" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-success flex-fill fw-bold" id="btnSaveReq">บันทึกใบเบิกและตัดสต็อก</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="if (!reqCart.length || confirm('ล้างรายการในใบเบิกนี้ทั้งหมด?')) resetReqForm()">ล้างใบเบิก</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <div class="card-box">
+                <h6 class="fw-bold mb-2">📋 ประวัติใบเบิกย่อย</h6>
+                <div class="mb-2"><input type="text" id="reqHistorySearch" class="form-control form-control-sm" placeholder="🔍 ค้นหาเลขที่ใบเบิก หน่วยงาน วันที่ หรือชื่อยา..." oninput="renderReqHistory()"></div>
+                <div class="table-responsive" style="max-height:560px; overflow-y:auto;">
+                  <table class="table table-bordered table-sm align-middle small">
+                    <thead class="table-light">
+                      <tr><th>วันที่</th><th>เลขที่ใบเบิก</th><th>หน่วยงาน</th><th>รายการที่เบิก</th><th>ผู้เบิก</th><th class="text-center" style="width:70px;">พิมพ์</th></tr>
+                    </thead>
+                    <tbody id="reqHistoryBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ตั้งค่า -->
+        <section id="page-settings" class="app-page d-none">
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="card-box">
+                <h6 class="fw-bold mb-3" style="color:var(--theme-primary);">ข้อมูลหน่วยงาน ผู้จัดทำ/ผู้รับรอง โลโก้ และธีม</h6>
+                <div class="mb-2"><label class="form-label small fw-bold">ธีมระบบ</label>
+                  <select id="cfgTheme" class="form-select" onchange="applyThemeClass(this.value)">
+                    <option value="moph">สีเขียวขาว</option><option value="navy">กรมท่า - ขาว</option><option value="burgundy">เลือดหมูเข้ม - ขาว</option></select></div>
+                <div class="mb-2"><label class="form-label small fw-bold">หน่วยงานหลัก</label><input type="text" id="cfgMainOrg" class="form-control"></div>
+                <div class="mb-2"><label class="form-label small fw-bold">ชื่อสำนักงาน / หน่วยบริการ</label><input type="text" id="cfgClinic" class="form-control"></div>
+                <div class="mb-2"><label class="form-label small fw-bold">ปีงบประมาณที่ใช้งาน (พ.ศ.)</label><input type="number" id="cfgFiscal" class="form-control"></div>
+                <div class="mb-2"><label class="form-label small fw-bold">ชื่อผู้จัดทำรายงาน</label><input type="text" id="cfgMakerName" class="form-control"></div>
+                <div class="mb-2"><label class="form-label small fw-bold">ตำแหน่งผู้จัดทำ (2 บรรทัด)</label><textarea id="cfgMakerPos" class="form-control" rows="2"></textarea></div>
+                <div class="mb-2"><label class="form-label small fw-bold">ชื่อผู้รับรอง</label><input type="text" id="cfgApproverName" class="form-control"></div>
+                <div class="mb-2"><label class="form-label small fw-bold">ตำแหน่งผู้รับรอง (2 บรรทัด)</label><textarea id="cfgApproverPos" class="form-control" rows="2"></textarea></div>
+                <div class="mb-3"><label class="form-label small fw-bold">โลโก้สำนักงาน</label>
+                  <input type="file" id="cfgLogoFile" class="form-control" accept="image/*" onchange="handleLogoUpload(event)">
+                  <div class="mt-2 d-flex align-items-center gap-2">
+                    <img id="cfgLogoPreview" src="" alt="โลโก้" class="office-logo-circle d-none">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearLogo()">ลบรูปโลโก้</button></div></div>
+                <div id="settingsSaveMsg" class="small fw-bold mb-2"></div>
+                <button type="button" class="btn btn-success w-100 fw-bold" id="btnSaveSettings" onclick="saveAllSettings()">บันทึกการตั้งค่าและผู้ใช้งาน</button>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card-box">
+                <h6 class="fw-bold mb-3" style="color:var(--theme-primary);">จัดการผู้ใช้งานและสิทธิ์</h6>
+                <div class="row g-2 mb-2">
+                  <div class="col-md-3"><input type="text" id="newUserName" class="form-control form-control-sm" placeholder="ชื่อผู้ใช้"></div>
+                  <div class="col-md-3"><input type="text" id="newUserRole" class="form-control form-control-sm" placeholder="ตำแหน่ง"></div>
+                  <div class="col-md-2"><input type="password" id="newUserPass" class="form-control form-control-sm" placeholder="รหัสผ่าน"></div>
+                  <div class="col-md-2"><select id="newUserPerm" class="form-select form-select-sm"><option value="staff">staff</option><option value="admin">admin</option></select></div>
+                  <div class="col-md-2"><button type="button" class="btn btn-success btn-sm w-100" onclick="addUserRow()">เพิ่ม</button></div>
+                </div>
+                <div class="small text-muted mb-2">ช่อง "รหัสผ่านใหม่" เว้นว่างไว้ = ใช้รหัสเดิม</div>
+                <div class="table-responsive"><table class="table table-bordered table-sm align-middle">
+                  <thead class="table-light"><tr><th>ผู้ใช้</th><th>ตำแหน่ง</th><th>สิทธิ์</th><th>สถานะ</th><th>รหัสผ่านใหม่</th><th></th></tr></thead>
+                  <tbody id="usersTableBody"></tbody></table></div>
+              </div>
+              <div class="card-box">
+                <h6 class="fw-bold mb-2">เครื่องมือผู้ดูแลระบบ</h6>
+                <h6 class="fw-bold text-dark mt-2 mb-2">สำรอง / นำเข้า Excel</h6>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <button type="button" class="btn btn-outline-success btn-sm" onclick="exportBackupExcel()">⬇️ สำรองข้อมูล .xlsx</button>
+                  <input type="file" id="excelImportFile" class="form-control form-control-sm" style="max-width:240px;" accept=".xlsx,.xls,.csv">
+                  <button type="button" class="btn btn-warning btn-sm fw-bold" onclick="importExcelFile()">⬆️ นำเข้า</button>
+                </div>
+                <div id="importStatus" class="small text-success fw-bold"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="bottom-dock no-print">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span id="connBadge" class="badge bg-success">🟢 เชื่อมต่อ Google Sheet แล้ว (พร้อมใช้งาน)</span>
+          <span id="connDetailText" class="small text-muted"></span>
+          <span class="badge bg-secondary" id="footerVersionBadge"></span>
+          <span class="small fw-semibold">ผู้พัฒนา: แด้ พันจอก</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-success btn-sm fw-bold" onclick="refreshData()">รีเฟรชข้อมูล</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- Modal ทะเบียนยา -->
+<div class="modal fade" id="itemModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <form onsubmit="submitItemModal(event)">
+    <div class="modal-header">
+      <div class="d-flex align-items-center gap-2">
+        <h5 class="modal-title mb-0" id="itemModalTitle">จัดการรายการยา / เวชภัณฑ์</h5>
+        <span id="modalSyncBadge" class="badge bg-secondary" style="font-size:0.75rem;">⚪ พร้อมบันทึก</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="mItemId">
+      <div class="mb-2"><label class="form-label small fw-bold">ชื่อยา / เวชภัณฑ์</label><input type="text" id="mItemName" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label small fw-bold">หมวดหมู่หลัก</label>
+        <select id="mMainGroup" class="form-select" onchange="onModalMainGroupChange()" required>
+          <option value="เวชภัณฑ์ยา">เวชภัณฑ์ยา</option><option value="เวชภัณฑ์ไม่ใช่ยา">เวชภัณฑ์ไม่ใช่ยา</option>
+        </select></div>
+      <div class="mb-2" id="mCategoryWrap"><label class="form-label small fw-bold">หมวดหมู่ย่อย</label>
+        <select id="mCategory" class="form-select">
+          <option value="ยาเม็ด - ยาผง">ยาเม็ด - ยาผง</option><option value="ยาน้ำ">ยาน้ำ</option><option value="ยาใช้ภายนอก">ยาใช้ภายนอก</option>
+          <option value="ยาฉีด">ยาฉีด</option><option value="ยาคุมกำเนิด">ยาคุมกำเนิด</option><option value="น้ำเกลือ">น้ำเกลือ</option>
+          <option value="ยาสมุนไพร">ยาสมุนไพร</option><option value="วัสดุเภสัชกรรม">วัสดุเภสัชกรรม</option></select></div>
+      <div class="row g-2 mb-2">
+        <div class="col-6"><label class="form-label small fw-bold">จุดสั่งซื้อขั้นต่ำ</label><input type="number" id="mMinStock" class="form-control" min="0" required></div>
+        <div class="col-6"><label class="form-label small fw-bold">สถานะ</label>
+          <select id="mStatus" class="form-select"><option value="ใช้งาน">ใช้งาน</option><option value="ยกเลิก">ยกเลิก (เลิกใช้)</option></select></div>
+      </div>
+      <div class="small text-muted">หน่วยนับ ราคา และ Lot จะบันทึกโดยตรงตอนกด "บันทึก รับ-จ่าย"</div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button><button type="submit" class="btn btn-success">บันทึก</button></div>
+  </form></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const APP_VER = '1.1.7';
+const WORKER_URL = 'https://drug.wungpha.workers.dev';
+const K_TOKEN = 'WANGPHA_TOKEN_V117', K_THEME = 'WANGPHA_THEME_V117';
+const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const GROUPS = ['เวชภัณฑ์ยา', 'เวชภัณฑ์ไม่ใช่ยา'];
+const REQ_NOTE_RE = /^เบิกย่อย[|:]\s*/;
+
+let DB = { items: [], openingStock: [], transactions: [], settings: {}, users: [], warnings: [] };
+let IDX = { open: {}, tx: {} };
+let TOKEN = '', ME = null, tempUsers = [], tempLogoData = '', modalInstance = null;
+let settingsDirty = false, lastFY = null, currentPage = 'dashboard';
+let expMode = 'EN';
+let reqCart = [];
+let requisitionGroups = [];
+
+const $ = id => document.getElementById(id);
+const val = id => { const e = $(id); return e ? e.value : ''; };
+const r3 = n => Math.round(Number(n || 0) * 1000) / 1000;
+const pad2 = n => String(n).padStart(2, '0');
+const isAdmin = () => !!ME && ME.perm === 'admin';
+const money = n => Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function todayISO() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function toISODate(v) { if (v instanceof Date) return new Date(v.getTime() - v.getTimezoneOffset() * 60000).toISOString().slice(0, 10); return String(v || ''); }
+function toThaiDate(iso) {
+  if (!iso) return '';
+  const p = String(iso).split('T')[0].split('-').map(Number);
+  return p.length === 3 && p[1] ? `${p[2]} ${TH_MONTHS[p[1] - 1]} ${p[0] + 543}` : iso;
+}
+function toThaiShortDate(iso) {
+  if (!iso) return '';
+  const p = String(iso).split('T')[0].split('-').map(Number);
+  if (p.length === 3 && !isNaN(p[0])) return `${pad2(p[2])}/${pad2(p[1])}/${p[0] + 543}`;
+  return iso;
+}
+function parseThaiDateToISO(thDate) {
+  const parts = String(thDate || '').trim().split('/');
+  if (parts.length === 3) {
+    let y = Number(parts[2]);
+    if (y > 2400) y -= 543;
+    return `${y}-${pad2(parts[1])}-${pad2(parts[0])}`;
+  }
+  return thDate;
+}
+function setExpMode(mode) {
+  expMode = mode;
+  const btnTH = $('btnModeTH'), btnEN = $('btnModeEN'), input = $('txExp');
+  if (btnTH && btnEN && input) {
+    btnEN.className = mode === 'EN' ? 'btn btn-outline-success active py-0 px-2' : 'btn btn-outline-secondary py-0 px-2';
+    btnTH.className = mode === 'TH' ? 'btn btn-outline-success active py-0 px-2' : 'btn btn-outline-secondary py-0 px-2';
+    input.placeholder = mode === 'TH' ? '31/12/2569' : '31/12/2026';
+  }
+}
+function parseExpDateToISO(inputStr) {
+  if (!inputStr) return '';
+  inputStr = String(inputStr).trim();
+  const parts = inputStr.split('/').map(Number);
+  if (parts.length === 3 && parts.every(x => !isNaN(x))) {
+    let y = parts[2];
+    if (expMode === 'TH') { if (y > 2400) y -= 543; else if (y < 100) y += 2500 - 543; }
+    else if (y < 100) y += 2000;
+    return `${y}-${pad2(parts[1])}-${pad2(parts[0])}`;
+  }
+  return inputStr;
+}
+function onThaiDateInput(valStr, isoId, displayId) {
+  const iso = parseThaiDateToISO(valStr);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) { $(isoId).value = iso; $(displayId).value = toThaiShortDate(iso); }
+}
+function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function fyOf(iso) { const p = String(iso).split('-').map(Number); return p[0] + 543 + (p[1] >= 10 ? 1 : 0); }
+function fyRange(fy) { return { from: (fy - 544) + '-10-01', to: (fy - 543) + '-09-30' }; }
+function activeFY() { return Number(DB.fy) || fyOf(todayISO()); }
+function setAll(cls, text) { document.querySelectorAll('.' + cls).forEach(e => { e.innerText = text; }); }
+function itemMap() { const m = {}; (DB.items || []).forEach(i => { m[i.id] = i; }); return m; }
+function getActiveItems() { return (DB.items || []).filter(x => (x.status || 'ใช้งาน') === 'ใช้งาน'); }
+function monthsUntilExp(expDate) {
+  if (!expDate) return null;
+  const diffDays = Math.ceil((new Date(expDate + 'T00:00:00Z').getTime() - Date.now()) / 86400000);
+  return Math.round(diffDays / 30 * 10) / 10;
+}
+
+function calcLots(openList, txList) {
+  const map = {};
+  const lotOf = (lot, exp, price, unit) => (map[`${lot}|${exp}|${price}|${unit}`] = map[`${lot}|${exp}|${price}|${unit}`] || { lot: lot, exp: exp || '', price: Number(price) || 0, unit: unit || 'หน่วย', qty: 0 });
+  (openList || []).forEach(o => { const l = lotOf(o.lotNo || '-', o.expDate, o.unitPrice, o.unit); l.qty += Number(o.qty) || 0; if (o.expDate) l.exp = o.expDate; });
+  (txList || []).forEach(t => {
+    const l = lotOf(t.lotNo || '-', t.expDate, t.unitPrice, t.unit);
+    if (t.type === 'รับเข้า') { l.qty += Number(t.qty) || 0; if (Number(t.unitPrice)) l.price = Number(t.unitPrice); if (t.expDate) l.exp = t.expDate; }
+    else if (t.type === 'จ่ายออก') l.qty -= Number(t.qty) || 0;
+  });
+  return Object.values(map).filter(l => l.qty > 1e-9).map(l => Object.assign(l, { qty: r3(l.qty) }));
+}
+
+function toast(msg, kind) {
+  const el = document.createElement('div');
+  el.className = 'alert alert-' + (kind || 'success') + ' shadow py-2 px-3 mb-2 small fw-bold';
+  el.textContent = msg;
+  $('toastBox').appendChild(el);
+  setTimeout(() => el.remove(), 6500);
+}
+
+function setConnectionBar(state, detail) {
+  const map = {
+    connected: ['badge bg-success', '🟢 เชื่อมต่อ Google Sheet แล้ว (พร้อมใช้งาน)', '🟢 พร้อมบันทึก'],
+    syncing: ['badge bg-warning text-dark', '🟡 กำลังซิงค์ข้อมูลกับ Google Sheet...', '🟡 กำลังบันทึก...'],
+    disconnected: ['badge bg-danger', '🔴 การเชื่อมต่อขัดข้อง', '🔴 ขัดข้อง']
+  };
+  const m = map[state] || map.disconnected;
+  $('connBadge').className = m[0]; $('connBadge').innerText = m[1];
+  $('connDetailText').innerText = detail || '';
+  ['txSyncBadge', 'modalSyncBadge'].forEach(id => { const b = $(id); if (b) { b.className = m[0]; b.innerText = m[2]; } });
+}
+
+async function workerCall(action, token, args = []) {
+  const response = await fetch(WORKER_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, token, args })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || `Worker ตอบกลับผิดพลาด (${response.status})`);
+  return data;
+}
+
+function callServer(fn, args, onOk, onFail) {
+  setConnectionBar('syncing', 'กำลังส่งข้อมูลไป Cloudflare D1...');
+  workerCall(fn, TOKEN, args || [])
+    .then(res => {
+      setConnectionBar('connected');
+      onOk(res);
+    })
+    .catch(err => {
+      const msg = String(err?.message || err).replace(/^(Error|Exception):\s*/, '');
+      if (/SESSION_EXPIRED/.test(msg)) {
+        if (!$('mainAppShell').classList.contains('d-none')) {
+          alert('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่');
+        }
+        logoutSystem(true);
+        return;
+      }
+      setConnectionBar('disconnected', msg);
+      alert('เกิดข้อผิดพลาด: ' + msg);
+      if (onFail) onFail(err);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  const modalEl = $('itemModal');
+  if (modalEl && typeof bootstrap !== 'undefined') modalInstance = new bootstrap.Modal(modalEl);
+  $('rbPeriod').innerHTML = periodControlsHTML('rb', 'renderRB301()');
+  onPeriodMode('rb');
+  applyThemeClass(lsGet(K_THEME) || 'moph');
+  ['input', 'change'].forEach(ev => $('page-settings').addEventListener(ev, () => { settingsDirty = true; }));
+  checkLoginSheetConnection();
+
+  const t = ssGet(K_TOKEN);
+  if (t) {
+    TOKEN = t;
+    callServer('getInitialData', [], data => { applyData(data); enterMainSystem(); }, () => logoutSystem(true));
+  }
+});
+
+function checkLoginSheetConnection() {
+  const badge = $('loginSheetBadge'), txt = $('loginSheetStatusText');
+  workerCall('getLoginSheetStatus', '', [])
+    .then(st => {
+      const ok = st && st.connected;
+      badge.className = ok ? 'badge bg-success' : 'badge bg-danger';
+      badge.innerText = ok ? 'เชื่อมต่อแล้ว' : 'ขัดข้อง';
+      txt.innerText = ok
+        ? 'เชื่อมต่อ Cloudflare D1 สำเร็จ (v' + (st.appVersion || '?') + ')'
+        : (st.message || 'เชื่อมต่อไม่ได้');
+    })
+    .catch(err => {
+      badge.className = 'badge bg-danger';
+      badge.innerText = 'ขัดข้อง';
+      txt.innerText = err.message || 'เชื่อมต่อขัดข้อง';
+    });
+}
+
+function toggleLoginPassword() { $('loginPassword').type = $('showPasswordChk').checked ? 'text' : 'password'; }
+
+function handleLogin(e) {
+  e.preventDefault();
+  const errEl = $('loginError'), btn = $('btnLogin');
+  errEl.innerText = '';
+  btn.disabled = true;
+  btn.innerText = 'กำลังตรวจสอบ...';
+
+  workerCall('verifyUserLogin', '', [
+    $('loginUsername').value.trim(),
+    $('loginPassword').value.trim()
+  ])
+    .then(res => {
+      btn.disabled = false;
+      btn.innerText = 'เข้าสู่ระบบ';
+      if (res && res.ok) {
+        TOKEN = res.token;
+        ssSet(K_TOKEN, TOKEN);
+        applyData(res.data);
+        enterMainSystem();
+      } else {
+        errEl.innerText = (res && res.message) || 'เข้าสู่ระบบไม่สำเร็จ';
+      }
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.innerText = 'เข้าสู่ระบบ';
+      errEl.innerText = 'เชื่อมต่อ Worker ไม่สำเร็จ: ' + (err.message || err);
+    });
+}
+
+function enterMainSystem() {
+  $('loginScreen').classList.add('d-none');
+  $('mainAppShell').classList.remove('d-none');
+  applyPermissions();
+  if ($('rbFY')) $('rbFY').value = activeFY();
+  resetTxForm();
+  resetReqForm();
+  showPage('dashboard', document.querySelector('.sidebar .menu-btn'));
+  renderAllViews();
+}
+
+function logoutSystem(silent) {
+  TOKEN = ''; ME = null;
+  ssDel(K_TOKEN);
+  $('loginPassword').value = '';
+  $('mainAppShell').classList.add('d-none');
+  $('loginScreen').classList.remove('d-none');
+  checkLoginSheetConnection();
+}
+
+function applyPermissions() {
+  document.querySelectorAll('.admin-only').forEach(e => e.classList.toggle('d-none', !isAdmin()));
+  $('txTypeOpening').hidden = !isAdmin();
+  $('txTypeOpening').disabled = !isAdmin();
+  $('userChip').innerText = ME ? `ผู้ใช้: ${ME.name} (${ME.perm === 'admin' ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่'})` : '';
+}
+
+function applyData(data) {
+  DB = data || DB;
+  if (DB.me) ME = DB.me;
+  IDX = { open: {}, tx: {} };
+  (DB.openingStock || []).forEach(o => (IDX.open[o.itemId] = IDX.open[o.itemId] || []).push(o));
+  (DB.transactions || []).forEach(t => (IDX.tx[t.itemId] = IDX.tx[t.itemId] || []).push(t));
+  if (!$('mainAppShell').classList.contains('d-none')) { applyPermissions(); renderAllViews(); }
+}
+
+function refreshData() { callServer('clearAndReload', [], applyData); }
+
+function showPage(pageId, btn) {
+
+  if (pageId === 'settings' && !isAdmin()) return;
+
+  currentPage = pageId;
+
+  document.querySelectorAll('.app-page').forEach(p => p.classList.add('d-none'));
+
+  $('page-' + pageId).classList.remove('d-none');
+
+  document.querySelectorAll('.sidebar .menu-btn').forEach(b => b.classList.remove('active'));
+
+  if (btn) btn.classList.add('active');
+
+  if (pageId === 'rb301' && $('rbFY') && !val('rbFY')) $('rbFY').value = activeFY();
+
+  renderCurrentPage();
+
+}
+// [เร็วขึ้น] วาดใหม่เฉพาะหน้าที่เปิดอยู่
+
+function renderCurrentPage() {
+
+  if (currentPage === 'dashboard') renderDashboard();
+
+  else if (currentPage === 'items') renderItemsPage();
+
+  else if (currentPage === 'tx') { populateTxDropdown(val('txItemSelect')); renderTxHistory(); }
+
+  else if (currentPage === 'rb301') { populateRB301Dropdown(val('rb301Select')); renderRB301(); }
+
+  else if (currentPage === 'opt') renderOPT();
+
+  else if (currentPage === 'requisition') { populateReqDropdown(); renderReqCart(); renderReqHistory(); }
+
+}
+function renderAllViews() {
+  $('footerVersionBadge').innerText = 'เวอร์ชัน ' + APP_VER;
+  setConnectionBar('connected', 'D1: ' + (DB.sheetName || '-') + ' | อัปเดต: ' + (DB.lastUpdated || '-'));
+  syncFYInputs();
+  applySettingsUI();
+  if (!settingsDirty) fillSettingsForm();
+  renderWarnings();
+  renderCurrentPage();
+}
+
+
+function renderWarnings() {
+  const w = DB.warnings || [], el = $('warnBanner');
+  if (!w.length) { el.classList.add('d-none'); return; }
+  el.classList.remove('d-none');
+  el.innerHTML = '<b>ข้อควรตรวจสอบ:</b><ul class="mb-0">' + w.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+}
+
+function effOpenDate(o) { return o.date || fyRange(Number(o.fiscalYear) || activeFY()).from; }
+function balanceAt(itemId, d) {
+  const fy = fyOf(d), rg = fyRange(fy);
+  let q = 0;
+  (IDX.open[itemId] || []).forEach(o => { if (String(o.fiscalYear) === String(fy) && effOpenDate(o) <= d) q += Number(o.qty) || 0; });
+  (IDX.tx[itemId] || []).forEach(t => {
+    if (t.date < rg.from || t.date > d) return;
+    if (t.type === 'รับเข้า') q += Number(t.qty) || 0; else if (t.type === 'จ่ายออก') q -= Number(t.qty) || 0;
+  });
+  return r3(q);
+}
+
+function periodControlsHTML(p, onChange) {
+  const mOpts = [10,11,12,1,2,3,4,5,6,7,8,9].map(m => `<option value="${m}">${TH_MONTHS[m - 1]}</option>`).join('');
+  const lab = t => `<label class="form-label small fw-bold mb-0">${t}</label>`;
+  return `<div class="d-flex flex-wrap gap-2 align-items-end">
+    <div>${lab('ช่วงเวลา')}<select id="${p}Mode" class="form-select form-select-sm" onchange="onPeriodMode('${p}');${onChange}">
+      <option value="fy">ทั้งปีงบประมาณ</option><option value="month">รายเดือน</option><option value="quarter">รายไตรมาส</option><option value="custom">กำหนดช่วงเอง</option></select></div>
+    <div id="${p}WrapFY">${lab('ปีงบประมาณ พ.ศ.')}<input type="number" id="${p}FY" class="form-control form-control-sm" style="width:95px" onchange="${onChange}"></div>
+    <div id="${p}WrapMonth">${lab('เดือน')}<select id="${p}Month" class="form-select form-select-sm" onchange="${onChange}">${mOpts}</select></div>
+    <div id="${p}WrapQuarter">${lab('ไตรมาส')}<select id="${p}Quarter" class="form-select form-select-sm" onchange="${onChange}">
+      <option value="1">1 (ต.ค.–ธ.ค.)</option><option value="2">2 (ม.ค.–มี.ค.)</option><option value="3">3 (เม.ย.–มิ.ย.)</option><option value="4">4 (ก.ค.–ก.ย.)</option></select></div>
+    <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
+    <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div>`;
+}
+function onPeriodMode(p) {
+  const m = val(p + 'Mode');
+  $(p + 'WrapFY').classList.toggle('d-none', m === 'custom');
+  $(p + 'WrapMonth').classList.toggle('d-none', m !== 'month');
+  $(p + 'WrapQuarter').classList.toggle('d-none', m !== 'quarter');
+  $(p + 'WrapFrom').classList.toggle('d-none', m !== 'custom');
+  $(p + 'WrapTo').classList.toggle('d-none', m !== 'custom');
+}
+function syncFYInputs() {
+  if (lastFY === activeFY()) return;
+  lastFY = activeFY();
+  if ($('rbFY')) { $('rbFY').value = lastFY; $('rbFrom').value = fyRange(lastFY).from; $('rbTo').value = fyRange(lastFY).to; }
+  if ($('optFYInput')) $('optFYInput').value = lastFY;
+}
+function readPeriod(p) {
+  const mode = val(p + 'Mode');
+  const fy = Number(val(p + 'FY')) || activeFY();
+  if (mode === 'fy') { const r = fyRange(fy); return { from: r.from, to: r.to, valid: true, label: `ปีงบประมาณ พ.ศ. ${fy} (${toThaiDate(r.from)} – ${toThaiDate(r.to)})` }; }
+  if (mode === 'month') {
+    const m = Number(val(p + 'Month')), y = m >= 10 ? fy - 544 : fy - 543;
+    return { from: `${y}-${pad2(m)}-01`, to: `${y}-${pad2(m)}-${pad2(new Date(y, m, 0).getDate())}`, valid: true, label: `ประจำเดือน ${TH_MONTHS[m - 1]} พ.ศ. ${y + 543} (ปีงบประมาณ ${fy})` };
+  }
+  if (mode === 'quarter') {
+    const q = Number(val(p + 'Quarter')), ms = [[10, 11, 12], [1, 2, 3], [4, 5, 6], [7, 8, 9]][q - 1];
+    const y1 = ms[0] >= 10 ? fy - 544 : fy - 543, y2 = ms[2] >= 10 ? fy - 544 : fy - 543;
+    const from = `${y1}-${pad2(ms[0])}-01`, to = `${y2}-${pad2(ms[2])}-${pad2(new Date(y2, ms[2], 0).getDate())}`;
+    return { from: from, to: to, valid: true, label: `ไตรมาสที่ ${q} ปีงบประมาณ พ.ศ. ${fy} (${toThaiDate(from)} – ${toThaiDate(to)})` };
+  }
+  const from = val(p + 'From'), to = val(p + 'To');
+  if (!from || !to || from > to) return { from: '', to: '', valid: false, label: '' };
+  return { from: from, to: to, valid: true, label: `${toThaiDate(from)} – ${toThaiDate(to)}` };
+}
+
+// ---------- Dashboard ----------
+function renderDashboard() {
+  $('dashFY').innerText = `ข้อมูลปีงบประมาณ พ.ศ. ${activeFY()} (${toThaiDate(DB.fyFrom)} – ${toThaiDate(DB.fyTo)})`;
+  const items = getActiveItems();
+  const inStock = items.filter(x => Number(x.currentStock) > 0);
+  const totalVal = inStock.reduce((s, x) => s + (x.lots || []).reduce((a, l) => a + l.qty * l.price, 0), 0);
+  $('dashActiveCount').innerText = inStock.length + ' รายการ';
+  $('dashTotalValue').innerText = 'มูลค่าคงคลัง ' + money(totalVal) + ' บาท';
+
+  let red = 0, yellow = 0;
+  const expRows = [];
+  inStock.forEach(it => {
+    (it.lots || []).forEach(l => {
+      const m = monthsUntilExp(l.exp);
+      if (m === null || m > 6) return;
+      const isRed = m <= 3;
+      if (isRed) red++; else yellow++;
+      const label = m < 0 ? 'หมดอายุแล้ว' : isRed ? 'ใกล้หมดอายุภายใน 3 เดือน' : 'เฝ้าระวังภายใน 6 เดือน';
+      expRows.push(`<tr class="${isRed ? 'exp-danger-row' : 'exp-warn-row'}"><td class="text-center fw-bold">${expRows.length + 1}</td><td class="fw-bold">${esc(it.name)} <small>(Lot ${esc(l.lot)})</small></td><td>${esc(it.mainGroup)} / ${esc(it.category)}</td><td class="text-end fw-bold">${l.qty} ${esc(l.unit)}</td><td>${esc(toThaiShortDate(l.exp))}</td><td><span class="badge ${isRed ? 'bg-danger' : 'bg-warning text-dark'}">${label}</span></td></tr>`);
+    });
+  });
+  $('dashExpBody').innerHTML = expRows.join('') || '<tr><td colspan="6" class="text-center text-muted">ไม่มียาที่หมดอายุภายใน 6 เดือน</td></tr>';
+  $('dashExpCount').innerText = (red + yellow) + ' รายการ';
+  $('dashExpDetail').innerText = `แดง ≤3 เดือน: ${red} | เหลือง ≤6 เดือน: ${yellow}`;
+
+  $('dashStockBody').innerHTML = inStock.map((it, i) =>
+    `<tr><td class="text-center">${i + 1}</td><td>${esc(it.name)}</td><td>${esc(it.mainGroup)} (${esc(it.category)})</td><td class="text-end fw-bold">${it.currentStock}</td></tr>`
+  ).join('') || '<tr><td colspan="4" class="text-center text-muted">ยังไม่มีรายการคงเหลือ</td></tr>';
+
+  const low = items.filter(x => Number(x.currentStock) <= Number(x.minStock || 0));
+  $('dashZeroCount').innerText = low.length + ' รายการ';
+  $('dashLowDetail').innerText = 'หมดสต๊อก (0): ' + items.filter(x => Number(x.currentStock) <= 0).length + ' รายการ';
+  $('dashZeroBody').innerHTML = low.map((it, i) =>
+    `<tr><td class="text-center">${i + 1}</td><td>${esc(it.name)}</td><td class="text-end text-danger fw-bold">${it.currentStock}</td><td class="text-end">${it.minStock}</td></tr>`
+  ).join('') || '<tr><td colspan="4" class="text-center text-muted">สต็อกเพียงพอทุกรายการ</td></tr>';
+}
+
+// ---------- ทะเบียนยา ----------
+function renderItemsPage() {
+  const kw = (val('itemSearch') || '').toLowerCase();
+  const mg = val('itemMainFilter'), cat = val('itemCategoryFilter');
+  const adm = isAdmin();
+  const items = (DB.items || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'th'));
+  const rows = items.filter(it => it &&
+    (!mg || it.mainGroup === mg) && (!cat || it.category === cat) &&
+    (!kw || String(it.name || '').toLowerCase().includes(kw) || String(it.category || '').toLowerCase().includes(kw)));
+
+  const actionHdr = $('itemActionHeader');
+  if (actionHdr) actionHdr.style.display = adm ? '' : 'none';
+  const tbody = $('itemsTableBody');
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${adm ? 6 : 5}" class="text-center text-muted">ไม่พบรายการยาหรือเวชภัณฑ์</td></tr>`; return; }
+
+  tbody.innerHTML = rows.map((it, idx) => {
+    const cancelled = it.status === 'ยกเลิก';
+    return `<tr class="${cancelled ? 'text-muted' : ''}">
+      <td class="text-center fw-bold">${idx + 1}</td>
+      <td class="fw-bold">${esc(it.name)} ${cancelled ? '<span class="badge bg-secondary">เลิกใช้</span>' : ''}</td>
+      <td>${esc(it.mainGroup)}</td><td>${esc(it.category || '-')}</td>
+      <td class="text-end fw-bold">${it.currentStock}</td>
+      ${adm ? `<td class="text-center">
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" data-id="${esc(it.id)}" onclick="openItemModal(this.dataset.id)">แก้ไข</button>
+        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-id="${esc(it.id)}" onclick="removeItem(this.dataset.id)">ลบ</button>
+      </td>` : ''}</tr>`;
+  }).join('');
+}
+
+function onModalMainGroupChange() {
+  const nonDrug = val('mMainGroup') === 'เวชภัณฑ์ไม่ใช่ยา';
+  $('mCategoryWrap').style.display = nonDrug ? 'none' : '';
+  if (!nonDrug && (!val('mCategory') || val('mCategory') === '-')) $('mCategory').value = 'ยาเม็ด - ยาผง';
+}
+
+function openItemModal(id) {
+  const it = id ? (DB.items || []).find(x => x.id === id) : null;
+  if (id && !it) return;
+  $('itemModalTitle').innerText = it ? 'แก้ไขข้อมูลยา / เวชภัณฑ์' : 'เพิ่มรายการยา / เวชภัณฑ์ใหม่';
+  $('mItemId').value = it ? it.id : '';
+  $('mItemName').value = it ? it.name : '';
+  $('mMainGroup').value = it ? it.mainGroup : 'เวชภัณฑ์ยา';
+  onModalMainGroupChange();
+  if (it && it.category && it.category !== '-') $('mCategory').value = it.category;
+  $('mMinStock').value = it ? it.minStock : 5;
+  $('mStatus').value = it ? (it.status || 'ใช้งาน') : 'ใช้งาน';
+  if (modalInstance) modalInstance.show();
+}
+
+function submitItemModal(e) {
+  e.preventDefault();
+  const payload = {
+    id: val('mItemId'), name: val('mItemName').trim(), mainGroup: val('mMainGroup'),
+    category: val('mMainGroup') === 'เวชภัณฑ์ไม่ใช่ยา' ? '-' : val('mCategory'),
+    minStock: val('mMinStock'), status: val('mStatus')
+  };
+  callServer('saveItem', [payload], data => {
+    if (modalInstance) modalInstance.hide();
+    applyData(data);
+    toast('บันทึกทะเบียนยาสำเร็จ');
+  });
+}
+
+function removeItem(id) {
+  if (!confirm('ยืนยันการลบรายการนี้?\n(ถ้ามีประวัติรับ-จ่ายแล้ว ระบบจะเปลี่ยนเป็น "ยกเลิก" แทนการลบจริง)')) return;
+  callServer('deleteItem', [id], data => { applyData(data); toast('ดำเนินการแล้ว'); });
+}
+
+// ---------- รับ / จ่าย ----------
+function setDefaultTxDate() {
+  const rg = fyRange(activeFY()), t = todayISO();
+  const def = t < rg.from ? rg.from : (t > rg.to ? rg.to : t);
+  $('txDateISO').value = def;
+  $('txDate').value = toThaiShortDate(def);
+}
+function toggleOpeningFields() {
+  const isOpen = val('txType') === 'ยกมา';
+  $('txDate').required = !isOpen;
+  $('txDateHint').innerText = isOpen ? 'เว้นว่าง = วันที่เริ่มปีงบประมาณ' : '';
+  if (isOpen && !val('txSource')) $('txSource').value = 'ยอดยกมา';
+}
+
+function populateTxDropdown(selectedId) {
+  const sel = $('txItemSelect');
+  if (!sel) return;
+  const kw = String(val('txFilterDropdown') || '').trim().toLowerCase();
+  const keep = (typeof selectedId === 'string') ? selectedId : sel.value;
+  const list = (DB.items || [])
+    .filter(it => (it.status || 'ใช้งาน') === 'ใช้งาน' || it.id === keep)
+    .filter(it => !kw || String(it.name || '').toLowerCase().includes(kw) || String(it.category || '').toLowerCase().includes(kw));
+  sel.innerHTML = '<option value="">-- เลือกรายการยา/เวชภัณฑ์ (พบ ' + list.length + ' รายการ) --</option>';
+  list.forEach(it => sel.add(new Option(`${it.name} (คงเหลือ: ${it.currentStock} ${it.unit})`, it.id)));
+  sel.value = (keep && list.some(it => it.id === keep)) ? keep : '';
+  sel.size = (kw && list.length) ? Math.min(list.length + 1, 8) : 1;
+  updateTxItemInfo();
+}
+
+function updateTxItemInfo() {
+  const it = itemMap()[val('txItemSelect')];
+  const unitSelect = $('txUnit');
+
+  if (it) {
+    const itemUnit = String(it.unit || '').trim();
+    const unitExists = Array.from(unitSelect.options)
+      .some(option => option.value === itemUnit);
+
+    if (!unitSelect.value && itemUnit && unitExists) {
+      unitSelect.value = itemUnit;
+    }
+
+    const lots = (it.lots || [])
+      .map(l => `${l.lot}: ${l.qty} ${l.unit}`)
+      .join(', ');
+
+    $('txItemInfo').innerText =
+      `คงเหลือรวม ${it.currentStock} | รายละเอียดแต่ละ Lot: ` +
+      (lots || 'ไม่มี Lot คงเหลือ');
+  } else {
+    $('txItemInfo').innerText = '';
+  }
+}
+
+function onSelectTxItem() {
+  const sel = $('txItemSelect');
+  const it = itemMap()[val('txItemSelect')];
+  if (sel) sel.size = 1;
+  updateTxItemInfo();
+}
+
+function resetTxForm() {
+  $('txForm').reset();
+  $('txEditId').value = '';
+  $('txFormTitle').innerText = 'บันทึก รับ จ่าย และยอดยกมา';
+  $('txFilterDropdown').value = '';
+  $('txType').value = 'รับเข้า';
+  ['txQty', 'txPrice', 'txLot', 'txExp', 'txDoc', 'txSource', 'txUnit'].forEach(id => { $(id).value = ''; });
+  setExpMode('EN');
+  populateTxDropdown('');
+  setDefaultTxDate();
+  $('txRecorder').value = ME ? ME.name : '';
+  $('btnSubmitTx').innerText = 'บันทึกข้อมูล';
+  toggleOpeningFields();
+}
+
+function submitTx(e) {
+  e.preventDefault();
+  const btn = $('btnSubmitTx');
+  if (!val('txItemSelect')) { alert('กรุณาเลือกรายการยา/เวชภัณฑ์'); return; }
+  const payload = { txId: val('txEditId'), type: val('txType'), date: val('txDateISO'), itemId: val('txItemSelect'), qty: val('txQty'),
+    unit: val('txUnit').trim(), unitPrice: val('txPrice'), lotNo: val('txLot').trim(), expDate: parseExpDateToISO(val('txExp')), docRef: val('txDoc'),
+    sourceOrDest: val('txSource'), recorder: val('txRecorder').trim() };
+  btn.disabled = true;
+  callServer('saveTransaction', [payload], data => {
+    btn.disabled = false;
+    applyData(data);
+    const s = data.saved;
+    if (s) toast(`บันทึก${s.type} ${s.itemName} ${s.qty} ${s.unit} แล้ว`);
+    resetTxForm();
+    $('txFilterDropdown').focus();
+  }, () => { btn.disabled = false; });
+}
+
+function renderTxHistory() {
+  const kw = (val('txHistorySearch') || '').toLowerCase();
+  const fy = activeFY(), rg = fyRange(fy);
+  const rawRows = [];
+  
+  (DB.openingStock || []).filter(o => String(o.fiscalYear) === String(fy)).forEach(o =>
+    rawRows.push({ isOpening: true, id: o.openId, date: effOpenDate(o), type: 'ยกมา', itemId: o.itemId, name: o.itemName, unit: o.unit, qty: o.qty, price: Number(o.unitPrice) || 0, lot: o.lotNo, exp: o.expDate, doc: 'ยอดยกมา', rec: o.recorder }));
+  (DB.transactions || []).filter(t => t.date >= rg.from && t.date <= rg.to).forEach(t =>
+    rawRows.push({ isOpening: false, id: t.txId, date: t.date, type: t.type, itemId: t.itemId, name: t.itemName, unit: t.unit, qty: t.qty, price: Number(t.unitPrice) || 0, lot: t.lotNo, exp: t.expDate, doc: t.docRef || '-', rec: t.recorder }));
+  
+  // เรียงลำดับจาก "เก่าไปใหม่" ตามวันที่ และใช้ ID เป็นตัวเทียบ (รายการที่บันทึกทีหลัง ID จะพึ่งเกิดและต่อท้าย)
+  rawRows.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(a.id)));
+
+  // ใส่เลขลำดับตามการบันทึกจริง (รายการแรกสุด = 1, รายการล่าสุด = N)
+  const rowsWithSeq = rawRows.map((r, idx) => ({ ...r, seqNo: idx + 1 }));
+
+  // กรองข้อมูลตามคำค้นหา
+  const filtered = rowsWithSeq.filter(r => !kw ||
+    r.date.toLowerCase().includes(kw) || toThaiShortDate(r.date).includes(kw) || toThaiShortDate(r.exp).includes(kw) ||
+    String(r.name || '').toLowerCase().includes(kw) || r.type.includes(kw) ||
+    String(r.doc || '').toLowerCase().includes(kw) || String(r.lot || '').toLowerCase().includes(kw));
+
+  // กลับด้านให้ "รายการล่าสุด" ขึ้นมาอยู่บรรทัดบนสุด แต่ยังคงรักษาเลขลำดับเดิมไว้
+  const displayRows = filtered.slice().reverse();
+
+  const tbody = $('txHistoryBody'), adm = isAdmin();
+  if (!displayRows.length) { tbody.innerHTML = `<tr><td colspan="${adm ? 12 : 11}" class="text-center text-muted py-3">ไม่พบประวัติการทำรายการ</td></tr>`; return; }
+
+  tbody.innerHTML = displayRows.slice(0, 100).map(r => {
+    const cls = r.type === 'รับเข้า' ? 'text-success' : r.type === 'ยกมา' ? 'text-primary' : 'text-danger';
+    return `<tr>
+      <td class="text-center fw-bold">${r.seqNo}</td><td>${esc(toThaiShortDate(r.date))}</td><td class="fw-bold ${cls}">${esc(r.type)}</td>
+      <td>${esc(r.name)}</td><td class="text-end">${r.qty}</td><td>${esc(r.unit || 'หน่วย')}</td><td class="text-end">${Number(r.price).toFixed(2)}</td>
+      <td class="text-center"><code>${esc(r.lot || '-')}</code></td><td class="text-center">${esc(r.exp ? toThaiShortDate(r.exp) : '-')}</td>
+      <td>${esc(r.doc)}</td><td>${esc(r.rec)}</td>
+      ${adm ? `<td class="text-center">
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" data-id="${esc(r.id)}" data-open="${r.isOpening ? 1 : 0}" onclick="adminEditTxRecord(this.dataset.id, this.dataset.open === '1')">แก้ไข</button>
+        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-id="${esc(r.id)}" data-open="${r.isOpening ? 1 : 0}" onclick="adminDelTxRecord(this.dataset.id, this.dataset.open === '1')">ลบ</button>
+      </td>` : ''}</tr>`;
+  }).join('');
+}
+
+function askFields(fields) {
+  const out = {};
+  for (const f of fields) {
+    const v = prompt(f.label, f.value == null ? '' : f.value);
+    if (v === null) return null;
+    out[f.key] = v;
+  }
+  return out;
+}
+
+function adminEditTxRecord(id, isOpening) {
+  if (isOpening) {
+    const o = (DB.openingStock || []).find(x => x.openId === id);
+    if (!o) return;
+    const a = askFields([
+      { key: 'date', label: 'แก้ไขวันที่ (วว/ดด/ปปปป):', value: toThaiShortDate(o.date) },
+      { key: 'unit', label: 'แก้ไขหน่วยนับ:', value: o.unit || 'หน่วย' },
+      { key: 'lot', label: 'แก้ไข Lot No.:', value: o.lotNo || '-' },
+      { key: 'exp', label: 'แก้ไขวันหมดอายุ (วว/ดด/ปปปป พ.ศ.):', value: toThaiShortDate(o.expDate) },
+      { key: 'qty', label: 'แก้ไขจำนวนยกมา:', value: o.qty },
+      { key: 'price', label: 'แก้ไขราคาต่อหน่วย:', value: o.unitPrice },
+      { key: 'src', label: 'แก้ไขที่มา / รับจาก:', value: o.sourceOrDest },
+      { key: 'rec', label: 'แก้ไขผู้บันทึก:', value: o.recorder }
+    ]);
+    if (!a) return;
+    setExpMode('TH');
+    const payload = Object.assign({}, o, { date: parseThaiDateToISO(a.date), unit: a.unit, lotNo: a.lot, expDate: parseExpDateToISO(a.exp),
+      qty: Number(a.qty), unitPrice: Number(a.price), sourceOrDest: a.src, recorder: a.rec });
+    callServer('adminSaveOpeningStock', [payload], data => { applyData(data); toast('อัปเดตยอดยกมาเรียบร้อย'); });
+  } else {
+    const t = (DB.transactions || []).find(x => x.txId === id);
+    if (!t) return;
+    const a = askFields([
+      { key: 'date', label: 'แก้ไขวันที่ (วว/ดด/ปปปป):', value: toThaiShortDate(t.date) },
+      { key: 'type', label: 'แก้ไขประเภท (รับเข้า / จ่ายออก):', value: t.type },
+      { key: 'doc', label: 'แก้ไขเลขที่เอกสาร:', value: t.docRef },
+      { key: 'unit', label: 'แก้ไขหน่วยนับ:', value: t.unit || 'หน่วย' },
+      { key: 'lot', label: 'แก้ไข Lot No.:', value: t.lotNo || '-' },
+      { key: 'exp', label: 'แก้ไขวันหมดอายุ (วว/ดด/ปปปป พ.ศ.):', value: toThaiShortDate(t.expDate) },
+      { key: 'qty', label: 'แก้ไขจำนวน:', value: t.qty },
+      { key: 'price', label: 'แก้ไขราคาต่อหน่วย:', value: t.unitPrice },
+      { key: 'src', label: 'แก้ไขรับจาก / จ่ายให้:', value: t.sourceOrDest },
+      { key: 'rec', label: 'แก้ไขผู้บันทึก:', value: t.recorder },
+      { key: 'note', label: 'แก้ไขหมายเหตุ:', value: t.note }
+    ]);
+    if (!a) return;
+    setExpMode('TH');
+    const payload = Object.assign({}, t, { date: parseThaiDateToISO(a.date), type: t.type.trim(), docRef: a.doc, unit: a.unit, lotNo: a.lot,
+      expDate: parseExpDateToISO(a.exp), qty: Number(a.qty), unitPrice: Number(a.price), sourceOrDest: a.src, recorder: a.rec, note: a.note });
+    callServer('adminSaveTransaction', [payload], data => { applyData(data); toast('อัปเดตประวัติเรียบร้อย'); });
+  }
+}
+
+function adminDelTxRecord(id, isOpening) {
+  if (!confirm('ยืนยันลบประวัติรายการนี้?\n(สต็อกจะถูกคำนวณใหม่ทันที)')) return;
+  callServer('deleteEntryRecord', [id, isOpening], data => { applyData(data); toast('ลบประวัติแล้ว'); });
+}
+
+function saveTxFiscalYear() {
+  const fy = val('txFiscalYear').trim();
+  if (!/^\d{4}$/.test(fy)) { alert('กรุณาระบุปีงบประมาณ พ.ศ. 4 หลัก'); return; }
+  if (!confirm('เปลี่ยนปีงบประมาณที่ใช้งานเป็น ' + fy + ' ?')) return;
+  callServer('updateFiscalYearSetting', [fy], data => { applyData(data); resetTxForm(); toast('เปลี่ยนปีงบประมาณเป็น ' + fy + ' แล้ว'); });
+}
+function closeFY() {
+  const fy = activeFY();
+  if (!confirm(`ปิดงวดปีงบประมาณ พ.ศ. ${fy} และยกยอดคงเหลือไปปี พ.ศ. ${fy + 1} ?`)) return;
+  callServer('closeFiscalYear', [fy], data => { applyData(data); resetTxForm(); const c = data.carrySummary; toast(`ยกยอด ${c.rows} รายการ จากปี ${c.from} ไปปี ${c.to} แล้ว`); });
+}
+
+// ---------- Stock Card รบ.301 ----------
+function populateRB301Dropdown(selectedId) {
+  const sel = $('rb301Select'), kw = val('rb301SearchInput').toLowerCase();
+  sel.innerHTML = '';
+  (DB.items || []).filter(it => !kw || String(it.name || '').toLowerCase().includes(kw) || String(it.category || '').toLowerCase().includes(kw))
+    .forEach(it => sel.add(new Option(`${it.name} (${it.mainGroup})`, it.id)));
+  if (selectedId && Array.from(sel.options).some(o => o.value === selectedId)) sel.value = selectedId;
+}
+function renderRB301() {
+  const per = readPeriod('rb');
+  const tbody = $('rb301Body');
+  const hdr = $('rb301MainGroupHeader');
+
+  $('rb301ReportHeader').innerText = per.valid
+    ? `แบบ รบ.301 ${per.label}`
+    : 'แบบ รบ.301 (กรุณาเลือกช่วงเวลา)';
+
+  const item = itemMap()[val('rb301Select')];
+  hdr.innerText = `บัญชี รับ - จ่าย (${item ? item.mainGroup : 'เวชภัณฑ์ยาและเวชภัณฑ์มิใช่ยา'}) รพ.สต.บ้านวังผา อบจ.ตาก`;
+
+  if (!item || !per.valid) {
+    tbody.innerHTML = '';
+    return;
+  }
+
+  $('rbName').innerText = item.name;
+  $('rbCat').innerText = item.mainGroup === 'เวชภัณฑ์ยา'
+    ? `${item.mainGroup} / ${item.category}`
+    : item.mainGroup;
+
+  // ใช้ปีงบประมาณที่ตรงกับวันที่เริ่มรายงาน
+  const fy = fyOf(per.from);
+  const fyRangeNow = fyRange(fy);
+
+  // แยกยอดตาม Lot No. และหน่วยนับ
+  const lotKey = (lot, unit) => JSON.stringify([
+    String(lot || '-').trim(),
+    String(unit || 'หน่วย').trim()
+  ]);
+
+  const lots = {};
+
+  function getLot(lotNo, unit) {
+    const lot = String(lotNo || '-').trim();
+    const u = String(unit || 'หน่วย').trim();
+    const key = lotKey(lot, u);
+
+    if (!lots[key]) {
+      lots[key] = {
+        lot: lot,
+        unit: u,
+        qty: 0,
+        price: 0
+      };
+    }
+    return lots[key];
+  }
+
+  // เรียงเหตุการณ์ตามวัน: ยกมาก่อน แล้วจึงเรียงตามเลขรายการ
+  const events = [];
+
+  (IDX.open[item.id] || [])
+    .filter(o => String(o.fiscalYear) === String(fy))
+    .forEach(o => {
+      const date = effOpenDate(o);
+      events.push({
+        kind: 'open',
+        date: date,
+        src: o.sourceOrDest || 'ยอดยกมา',
+        doc: '-',
+        lot: o.lotNo || '-',
+        unit: o.unit || 'หน่วย',
+        exp: o.expDate || '',
+        inQ: Number(o.qty) || 0,
+        outQ: 0,
+        price: Number(o.unitPrice) || 0,
+        id: o.openId || ''
+      });
+    });
+
+  (IDX.tx[item.id] || [])
+    .filter(t => t.date >= fyRangeNow.from && t.date <= fyRangeNow.to)
+    .forEach(t => {
+      events.push({
+        kind: 'tx',
+        date: t.date,
+        src: t.sourceOrDest || '-',
+        doc: t.docRef || '-',
+        lot: t.lotNo || '-',
+        unit: t.unit || 'หน่วย',
+        exp: t.expDate || '',
+        inQ: t.type === 'รับเข้า' ? Number(t.qty) || 0 : 0,
+        outQ: t.type === 'จ่ายออก' ? Number(t.qty) || 0 : 0,
+        price: Number(t.unitPrice) || 0,
+        id: t.txId || ''
+      });
+    });
+
+  events.sort((a, b) =>
+    a.date.localeCompare(b.date) ||
+    (a.kind === 'open' ? -1 : 1) - (b.kind === 'open' ? -1 : 1) ||
+    String(a.id).localeCompare(String(b.id))
+  );
+
+  // คำนวณยอดก่อนวันเริ่มรายงานแยกตาม Lot
+  events.filter(e => e.date < per.from).forEach(e => {
+    const lot = getLot(e.lot, e.unit);
+
+    if (e.kind === 'open' || e.inQ > 0) {
+      lot.qty += e.inQ;
+      lot.price = e.price;
+    } else if (e.outQ > 0) {
+      lot.qty -= e.outQ;
+    }
+  });
+
+  let html = '';
+  let seq = 0;
+  let openingValue = 0;
+
+  // แสดงยอดยกมาต้นงวดแยกแต่ละ Lot
+  Object.values(lots)
+    .filter(lot => Math.abs(lot.qty) > 1e-9)
+    .sort((a, b) => a.lot.localeCompare(b.lot))
+    .forEach(lot => {
+      const value = lot.qty * lot.price;
+      openingValue += value;
+      html += `<tr class="table-light fw-bold">
+        <td></td>
+        <td>${esc(toThaiShortDate(per.from))}</td>
+        <td class="text-start">ยอดยกมาต้นงวด</td>
+        <td>-</td>
+        <td><code>${esc(lot.lot)}</code></td>
+        <td>-</td>
+        <td>${esc(lot.unit)}</td>
+        <td>-</td>
+        <td>-</td>
+        <td>${r3(lot.qty)}</td>
+        <td class="text-end">${lot.price.toFixed(2)}</td>
+        <td class="text-end">${value.toFixed(2)}</td>
+      </tr>`;
+    });
+
+  // แสดงรายการเคลื่อนไหวในช่วงที่เลือก โดยคงยอดและราคาแยกตาม Lot
+  events.filter(e => e.date >= per.from && e.date <= per.to).forEach(e => {
+    const lot = getLot(e.lot, e.unit);
+
+    if (e.kind === 'open' || e.inQ > 0) {
+      lot.qty += e.inQ;
+      lot.price = e.price;
+    } else if (e.outQ > 0) {
+      lot.qty -= e.outQ;
+    }
+
+    const displayPrice = e.outQ > 0 ? lot.price : e.price;
+    const value = lot.qty * lot.price;
+
+    html += `<tr>
+      <td>${++seq}</td>
+      <td>${esc(toThaiShortDate(e.date))}</td>
+      <td class="text-start">${esc(e.src)}</td>
+      <td>${esc(e.doc)}</td>
+      <td><code>${esc(e.lot)}</code></td>
+      <td>${esc(e.exp ? toThaiShortDate(e.exp) : '-')}</td>
+      <td>${esc(e.unit)}</td>
+      <td>${e.inQ ? e.inQ + (e.kind === 'open' ? ' (ยกมา)' : '') : '-'}</td>
+      <td>${e.outQ || '-'}</td>
+      <td class="fw-bold">${r3(lot.qty)}</td>
+      <td class="text-end">${displayPrice.toFixed(2)}</td>
+      <td class="text-end">${value.toFixed(2)}</td>
+    </tr>`;
+  });
+
+  // สรุปยอดปลายงวด โดยรวมมูลค่าจากแต่ละ Lot
+  const endingLots = Object.values(lots).filter(lot => Math.abs(lot.qty) > 1e-9);
+  const endingQty = r3(endingLots.reduce((sum, lot) => sum + lot.qty, 0));
+  const endingValue = endingLots.reduce((sum, lot) => sum + lot.qty * lot.price, 0);
+
+  html += `<tr class="table-dark fw-bold">
+    <td colspan="9" class="text-end">คงเหลือสิ้นงวดรวมทุก Lot</td>
+    <td>${endingQty}</td>
+    <td></td>
+    <td class="text-end">${endingValue.toFixed(2)}</td>
+  </tr>`;
+
+  tbody.innerHTML = html;
+}
+
+// ---------- มูลค่าคงคลัง (แยกตาม Lot, ราคา, หน่วย, วันหมดอายุ) ----------
+function toggleOptMode() {
+  const mode = val('optCycleMode');
+  $('optWrapFY').classList.toggle('d-none', mode !== 'yearly');
+  $('optWrapDate').classList.toggle('d-none', mode !== 'asof');
+}
+function renderOPT() {
+  const mode = val('optCycleMode') || 'yearly';
+  const grpFilter = val('optGroupFilter') || 'all';
+  let asOf, periodText;
+  if (mode === 'yearly') {
+    const fy = Number(val('optFYInput')) || activeFY(), rg = fyRange(fy);
+    asOf = rg.to;
+    periodText = `ประจำปีงบประมาณ พ.ศ. ${fy} (${toThaiDate(rg.from)} ถึง ${toThaiDate(rg.to)})`;
+  } else {
+    asOf = val('optDateInput') || todayISO();
+    periodText = `ณ วันที่ ${toThaiDate(asOf)}`;
+  }
+  $('optMainTitle').innerText = 'รายงานมูลค่าคงคลังเวชภัณฑ์' + (grpFilter !== 'all' ? ` (${grpFilter})` : '');
+  $('optPeriodLabel').innerText = periodText;
+
+  const fy = fyOf(asOf), rg = fyRange(fy);
+  const targetGroups = grpFilter === 'all' ? GROUPS : [grpFilter];
+  let html = '', grandTotal = 0;
+
+  targetGroups.forEach(grp => {
+    const subCategories = {};
+    (DB.items || []).filter(x => x.mainGroup === grp).forEach(it => {
+      const cat = it.category || '-';
+      const openFY = (IDX.open[it.id] || []).filter(o => String(o.fiscalYear) === String(fy) && effOpenDate(o) <= asOf);
+      const txFY = (IDX.tx[it.id] || []).filter(t => t.date >= rg.from && t.date <= asOf);
+      calcLots(openFY, txFY).forEach(l => {
+        (subCategories[cat] = subCategories[cat] || []).push({ it: it, lot: l.lot, exp: l.exp, qty: l.qty, price: l.price, unit: l.unit });
+      });
+    });
+
+    html += `<tr class="table-dark fw-bold"><td colspan="9">หมวดหมู่ใหญ่: ${esc(grp)}</td></tr>`;
+    let grpTotal = 0;
+    
+    Object.keys(subCategories).sort((a, b) => a.localeCompare(b, 'th')).forEach(cat => {
+      const list = subCategories[cat];
+      
+      list.sort((a, b) => {
+        const nameA = String(a.it.name || '').trim().toLowerCase();
+        const nameB = String(b.it.name || '').trim().toLowerCase();
+        const nameCmp = nameA.localeCompare(nameB, 'th');
+        if (nameCmp !== 0) return nameCmp;
+        return String(a.exp || '').localeCompare(String(b.exp || ''));
+      });
+
+      html += `<tr class="table-secondary fw-bold"><td colspan="9">หมวดหมู่ย่อย: ${esc(cat)}</td></tr>`;
+      let subTotal = 0;
+      let subSeq = 0; // รีเซ็ตเลขลำดับเริ่มที่ 1 ใหม่ในแต่ละหมวดหมู่ย่อย
+      
+      list.forEach(x => {
+        subSeq++;
+        const v = x.qty * x.price;
+        subTotal += v; grpTotal += v; grandTotal += v;
+        html += `<tr><td class="text-center">${subSeq}</td><td>${esc(x.it.name)}</td><td class="text-center">${esc(cat)}</td><td><code>${esc(x.lot)}</code></td><td class="text-center">${esc(toThaiShortDate(x.exp) || '-')}</td><td class="text-center">${esc(x.unit)}</td><td class="text-end">${x.qty}</td><td class="text-end">${x.price.toFixed(2)}</td><td class="text-end">${money(v)}</td></tr>`;
+      });
+      html += `<tr class="table-light fw-bold"><td colspan="8" class="text-end">รวมมูลค่าหมวดหมู่ย่อย (${esc(cat)})</td><td class="text-end text-success">${money(subTotal)}</td></tr>`;
+    });
+    html += `<tr class="table-info fw-bold"><td colspan="8" class="text-end">รวมมูลค่าหมวดหมู่ใหญ่ (${esc(grp)})</td><td class="text-end">${money(grpTotal)}</td></tr>`;
+  });
+  html += `<tr class="table-dark fw-bold"><td colspan="8" class="text-end">รวมมูลค่าวัสดุคงเหลือทั้งสิ้น (Grand Total)</td><td class="text-end text-warning">${money(grandTotal)}</td></tr>`;
+  $('optBody').innerHTML = html;
+}
+
+// ---------- ใบเบิกยา (หลายรายการต่อใบ) ----------
+function isRequisitionTx(t) {
+  return !!t && t.type === 'จ่ายออก' && REQ_NOTE_RE.test(String(t.note || ''));
+}
+
+function populateReqDropdown() {
+  const sel = $('reqItemSelect');
+  if (!sel) return;
+  const keep = sel.value;
+  const kw = String(val('reqFilter') || '').trim().toLowerCase();
+  const items = getActiveItems()
+    .filter(it => Number(it.currentStock) > 0)
+    .filter(it => !kw || String(it.name || '').toLowerCase().includes(kw) || String(it.category || '').toLowerCase().includes(kw))
+    .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'th'));
+
+  sel.innerHTML = '<option value="">-- เลือกรายการยา/เวชภัณฑ์ (พบ ' + items.length + ' รายการ) --</option>';
+  items.forEach(it => sel.add(new Option(`${it.name} (คงเหลือ ${it.currentStock} ${it.unit || 'หน่วย'})`, it.id)));
+  sel.value = (keep && items.some(it => it.id === keep)) ? keep : '';
+  updateReqMax();
+}
+
+function reqQtyInCart(itemId) {
+  return r3(reqCart.filter(l => l.itemId === itemId).reduce((s, l) => s + Number(l.qty || 0), 0));
+}
+
+function updateReqMax() {
+  const item = itemMap()[val('reqItemSelect')];
+  const qtyInput = $('reqQty'), hint = $('reqStockHint');
+  if (!qtyInput || !hint) return;
+  if (!item) {
+    qtyInput.removeAttribute('max');
+    qtyInput.placeholder = 'จำนวนที่เบิก';
+    hint.innerText = '';
+    return;
+  }
+  const inCart = reqQtyInCart(item.id);
+  const remaining = r3(Math.max(0, Number(item.currentStock || 0) - inCart));
+  qtyInput.max = remaining;
+  qtyInput.placeholder = `เพิ่มได้สูงสุด ${remaining}`;
+  const lotText = (item.lots || []).slice()
+    .sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999'))
+    .map(l => `${l.lot}${l.exp ? ' (หมดอายุ ' + toThaiShortDate(l.exp) + ')' : ''}: ${l.qty}`)
+    .join(', ');
+  hint.innerText = `คงเหลือ ${item.currentStock} ${item.unit || 'หน่วย'} | อยู่ในใบนี้แล้ว ${inCart}` + (lotText ? ` | Lot: ${lotText}` : '');
+}
+
+function renderReqCart() {
+  const body = $('reqCartBody');
+  if (!body) return;
+  const map = itemMap();
+  if (!reqCart.length) {
+    body.innerHTML = '<tr><td colspan="5" class="text-center text-muted">ยังไม่ได้เพิ่มรายการ</td></tr>';
+    updateReqMax();
+    return;
+  }
+  body.innerHTML = reqCart.map((line, index) => {
+    const item = map[line.itemId];
+    const over = item && line.qty > Number(item.currentStock || 0) + 1e-9;
+    return `<tr class="${over ? 'table-danger' : ''}">
+      <td class="text-center">${index + 1}</td>
+      <td>${esc(item ? item.name : line.itemId)}${over ? ' <span class="badge bg-danger">เกินคงเหลือ</span>' : ''}</td>
+      <td class="text-end fw-bold">${r3(line.qty)}</td>
+      <td>${esc(item ? (item.unit || 'หน่วย') : '-')}</td>
+      <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="removeReqLine(${index})">ลบ</button></td>
+    </tr>`;
+  }).join('');
+  updateReqMax();
+}
+
+function addReqLine() {
+  const itemId = val('reqItemSelect');
+  const qty = Number(val('reqQty'));
+  const item = itemMap()[itemId];
+  if (!item) { alert('กรุณาเลือกรายการยา/เวชภัณฑ์'); return; }
+  if (!(qty > 0) || !isFinite(qty)) { alert('กรุณาระบุจำนวนที่ต้องการเบิกให้ถูกต้อง'); return; }
+
+  const existing = reqCart.find(l => l.itemId === itemId);
+  const newTotal = r3((existing ? Number(existing.qty) : 0) + qty);
+  if (newTotal > Number(item.currentStock || 0) + 1e-9) {
+    alert(`จำนวนรวมที่เบิก ${item.name} (${newTotal}) เกินสต็อกคงเหลือ (${item.currentStock})`);
+    return;
+  }
+  if (existing) existing.qty = newTotal;
+  else reqCart.push({ itemId: itemId, qty: r3(qty) });
+
+  $('reqQty').value = '';
+  $('reqFilter').value = '';
+  populateReqDropdown();
+  $('reqItemSelect').value = '';
+  renderReqCart();
+  $('reqFilter').focus();
+}
+
+function removeReqLine(index) {
+  if (index < 0 || index >= reqCart.length) return;
+  reqCart.splice(index, 1);
+  renderReqCart();
+}
+
+function resetReqForm() {
+  const form = $('reqForm');
+  if (form) form.reset();
+  reqCart = [];
+  const rg = fyRange(activeFY()), t = todayISO();
+  $('reqDate').value = t < rg.from ? rg.from : (t > rg.to ? rg.to : t);
+  $('reqUser').value = ME ? ME.name : '';
+  populateReqDropdown();
+  renderReqCart();
+}
+
+function submitRequisition(e) {
+  e.preventDefault();
+  if (!reqCart.length) { alert('กรุณาเพิ่มรายการยา/เวชภัณฑ์ในใบเบิกก่อนบันทึก (กดปุ่ม "เพิ่มรายการ")'); return; }
+  const date = val('reqDate');
+  const rg = fyRange(activeFY());
+  if (!date || date < rg.from || date > rg.to) { alert('วันที่เบิกต้องอยู่ในปีงบประมาณ พ.ศ. ' + activeFY()); return; }
+
+  const map = itemMap();
+  const bad = reqCart.find(l => !map[l.itemId] || l.qty > Number(map[l.itemId].currentStock || 0) + 1e-9);
+  if (bad) { alert('มีรายการที่จำนวนเกินสต็อกคงเหลือ กรุณาตรวจสอบรายการที่ขึ้นสีแดง'); renderReqCart(); return; }
+
+  if (!confirm(`ยืนยันบันทึกใบเบิก ${reqCart.length} รายการ ให้ "${val('reqDept').trim()}" และตัดสต็อก?`)) return;
+
+  const payload = {
+    date: date,
+    dept: val('reqDept').trim(),
+    recorder: val('reqUser').trim(),
+    note: val('reqNote').trim(),
+    lines: reqCart.map(l => ({ itemId: l.itemId, qty: Number(l.qty) }))
+  };
+
+  const btn = $('btnSaveReq');
+  btn.disabled = true;
+  btn.innerText = 'กำลังบันทึกใบเบิก...';
+
+  callServer('saveRequisitionBatch', [payload], data => {
+    btn.disabled = false;
+    btn.innerText = 'บันทึกใบเบิกและตัดสต็อก';
+    const saved = data && data.requisitionSaved;
+    applyData(data);
+    resetReqForm();
+    toast(saved ? `บันทึกใบเบิก ${saved.docRef} สำเร็จ (${saved.lineCount} รายการ)` : 'บันทึกใบเบิกสำเร็จ');
+    if (saved && confirm(`บันทึกใบเบิกเลขที่ ${saved.docRef} แล้ว ต้องการพิมพ์ใบเบิกเลยหรือไม่?`)) {
+      const idx = requisitionGroups.findIndex(g => g.docRef === saved.docRef && g.date === saved.date && g.dept === saved.dept);
+      if (idx >= 0) printRequisition(idx);
+    }
+  }, () => {
+    btn.disabled = false;
+    btn.innerText = 'บันทึกใบเบิกและตัดสต็อก';
+  });
+}
+
+function getRequisitionGroups() {
+  const grouped = {};
+  (DB.transactions || []).forEach(t => {
+    if (!isRequisitionTx(t)) return;
+    const doc = String(t.docRef || '-');
+    const key = [doc, t.date || '', t.sourceOrDest || ''].join('|');
+    if (!grouped[key]) {
+      grouped[key] = {
+        docRef: doc, date: t.date || '', dept: t.sourceOrDest || '', recorder: t.recorder || '',
+        note: String(t.note || '').replace(REQ_NOTE_RE, '').trim(), lines: []
+      };
+    }
+    grouped[key].lines.push({
+      name: t.itemName || '', qty: Number(t.qty) || 0, unit: t.unit || 'หน่วย',
+      lot: t.lotNo || '-', exp: t.expDate || '', price: Number(t.unitPrice) || 0
+    });
+  });
+  return Object.values(grouped).sort((a, b) =>
+    String(b.date).localeCompare(String(a.date)) || String(b.docRef).localeCompare(String(a.docRef)));
+}
+
+function renderReqHistory() {
+  requisitionGroups = getRequisitionGroups();
+  const body = $('reqHistoryBody');
+  if (!body) return;
+  const kw = String(val('reqHistorySearch') || '').trim().toLowerCase();
+
+  const shown = requisitionGroups
+    .map((g, index) => ({ g: g, index: index }))
+    .filter(x => !kw ||
+      String(x.g.docRef).toLowerCase().includes(kw) ||
+      String(x.g.dept).toLowerCase().includes(kw) ||
+      toThaiShortDate(x.g.date).includes(kw) ||
+      x.g.lines.some(l => String(l.name).toLowerCase().includes(kw)));
+
+  if (!shown.length) {
+    body.innerHTML = '<tr><td colspan="6" class="text-center text-muted">ยังไม่มีประวัติการเบิก</td></tr>';
+    return;
+  }
+
+  body.innerHTML = shown.slice(0, 200).map(x => {
+    const g = x.g;
+    const summary = g.lines.map(l => `${esc(l.name)} <b>${r3(l.qty)}</b> ${esc(l.unit)}`).join('<br>');
+    return `<tr>
+      <td>${esc(toThaiShortDate(g.date))}</td>
+      <td class="fw-bold">${esc(g.docRef)}</td>
+      <td>${esc(g.dept)}</td>
+      <td>${summary}</td>
+      <td>${esc(g.recorder)}</td>
+      <td class="text-center"><button type="button" class="btn btn-sm btn-outline-dark py-0" onclick="printRequisition(${x.index})">🖨️ พิมพ์</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function printRequisition(index) {
+  const req = requisitionGroups[index];
+  if (!req) { alert('ไม่พบใบเบิกที่ต้องการพิมพ์'); return; }
+
+  const popup = window.open('', '_blank', 'width=900,height=700');
+  if (!popup) { alert('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัปแล้วลองอีกครั้ง'); return; }
+
+  const s = DB.settings || {};
+  const org = s['หน่วยงานหลัก'] || '';
+  const clinic = s['ชื่อหน่วยบริการ'] || '';
+  const approverName = s['ชื่อผู้รับรอง'] || '';
+  const approverPos = String(s['ตำแหน่งผู้รับรอง'] || '').replace(/\n/g, '<br>');
+  const rows = req.lines.map((l, i) => `<tr>
+    <td class="c">${i + 1}</td>
+    <td>${esc(l.name)}</td>
+    <td class="c">${esc(l.lot)}</td>
+    <td class="c">${esc(l.exp ? toThaiShortDate(l.exp) : '-')}</td>
+    <td class="c">${esc(r3(l.qty))}</td>
+    <td class="c">${esc(l.unit)}</td>
+    <td></td>
+  </tr>`).join('');
+
+  const html = `<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ใบเบิก ${esc(req.docRef)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 15mm; }
+  body { font-family: 'Sarabun', sans-serif; color: #000; font-size: 15px; }
+  .c { text-align: center; }
+  .header { text-align: center; line-height: 1.5; margin-bottom: 14px; }
+  .title { font-size: 21px; font-weight: bold; margin-top: 8px; }
+  .meta { display: flex; justify-content: space-between; flex-wrap: wrap; line-height: 1.9; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border: 1px solid #000; padding: 6px; vertical-align: middle; }
+  th { text-align: center; background: #f1f1f1; }
+  .note { margin-top: 10px; }
+  .signs { display: flex; justify-content: space-between; margin-top: 50px; text-align: center; gap: 10px; }
+  .sign { width: 33%; line-height: 1.9; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>${esc(org)}</div>
+    <div>${esc(clinic)}</div>
+    <div class="title">ใบเบิกยาและเวชภัณฑ์</div>
+  </div>
+  <div class="meta">
+    <div><b>เลขที่ใบเบิก:</b> ${esc(req.docRef)}</div>
+    <div><b>วันที่เบิก:</b> ${esc(toThaiDate(req.date))}</div>
+    <div><b>หน่วยงานที่เบิก:</b> ${esc(req.dept)}</div>
+  </div>
+  <table>
+    <thead><tr>
+      <th style="width:7%">ลำดับ</th><th>รายการยา / เวชภัณฑ์</th><th style="width:14%">Lot No.</th>
+      <th style="width:13%">วันหมดอายุ</th><th style="width:10%">จำนวน</th><th style="width:10%">หน่วย</th><th style="width:14%">หมายเหตุ</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="note"><b>หมายเหตุ:</b> ${esc(req.note || '-')}</div>
+  <div class="signs">
+    <div class="sign">ลงชื่อ ..................................<br>ผู้เบิก<br>(${esc(req.recorder)})</div>
+    <div class="sign">ลงชื่อ ..................................<br>ผู้จ่าย<br>(..................................)</div>
+    <div class="sign">ลงชื่อ ..................................<br>ผู้อนุมัติ<br>(${esc(approverName) || '..................................'})<br><small>${approverPos}</small></div>
+  </div>
+  <script>
+    window.onload = function () { setTimeout(function () { window.print(); }, 500); };
+  <\/script>
+</body>
+</html>`;
+
+  popup.document.open();
+  popup.document.write(html);
+  popup.document.close();
+}
+
+// ---------- ตั้งค่า ----------
+function applyThemeClass(themeName) {
+  const valid = ['theme-moph', 'theme-navy', 'theme-burgundy'];
+  const cls = valid.includes('theme-' + themeName) ? 'theme-' + themeName : 'theme-moph';
+  document.body.classList.remove(...valid);
+  document.body.classList.add(cls);
+  const sel = $('cfgTheme'); if (sel) sel.value = cls.replace('theme-', '');
+  lsSet(K_THEME, cls.replace('theme-', ''));
+}
+function applySettingsUI() {
+  const s = DB.settings || {};
+  const clinic = s['ชื่อหน่วยบริการ'] || '', org = s['หน่วยงานหลัก'] || '';
+  if (!settingsDirty) { applyThemeClass(s['ธีมระบบ'] || lsGet(K_THEME) || 'moph'); tempLogoData = s['โลโก้สำนักงาน'] || ''; }
+  $('headerClinicName').innerText = clinic;
+  $('headerOrgName').innerText = org;
+  $('topFiscal').innerText = activeFY();
+  $('optOrgTitle').innerText = `${org} — ${clinic}`;
+  $('txFYLabel').innerText = activeFY();
+  $('txFYRange').innerText = `${toThaiDate(DB.fyFrom)} – ${toThaiDate(DB.fyTo)}`;
+  $('btnCloseFY').innerText = `ปิดงวดและยกยอดไปปี ${activeFY() + 1}`;
+  const img = $('headerOfficeLogo'), ph = $('headerOfficePlaceholder');
+  if (tempLogoData) { img.src = tempLogoData; img.classList.remove('d-none'); ph.classList.add('d-none'); }
+  else { img.src = ''; img.classList.add('d-none'); ph.classList.remove('d-none'); }
+  const dots = '......................................................';
+  setAll('sigMakerName', s['ชื่อผู้จัดทำ'] || dots); setAll('sigMakerPos', s['ตำแหน่งผู้จัดทำ'] || '');
+  setAll('sigApproverName', s['ชื่อผู้รับรอง'] || dots); setAll('sigApproverPos', s['ตำแหน่งผู้รับรอง'] || '');
+}
+function fillSettingsLogoPreview() {
+  const p = $('cfgLogoPreview');
+  if (tempLogoData) { p.src = tempLogoData; p.classList.remove('d-none'); } else { p.src = ''; p.classList.add('d-none'); }
+}
+function fillSettingsForm() {
+  const s = DB.settings || {};
+  $('cfgMainOrg').value = s['หน่วยงานหลัก'] || ''; $('cfgClinic').value = s['ชื่อหน่วยบริการ'] || '';
+  $('cfgFiscal').value = activeFY(); $('txFiscalYear').value = activeFY(); $('optFYInput').value = activeFY();
+  $('cfgMakerName').value = s['ชื่อผู้จัดทำ'] || ''; $('cfgMakerPos').value = s['ตำแหน่งผู้จัดทำ'] || '';
+  $('cfgApproverName').value = s['ชื่อผู้รับรอง'] || ''; $('cfgApproverPos').value = s['ตำแหน่งผู้รับรอง'] || '';
+  fillSettingsLogoPreview();
+  tempUsers = (DB.users || []).map(u => Object.assign({}, u, { password: '' }));
+  renderUsersTable();
+}
+function renderUsersTable() {
+  $('usersTableBody').innerHTML = tempUsers.map((u, i) => `<tr>
+    <td>${esc(u.name)}</td>
+    <td><input class="form-control form-control-sm" value="${esc(u.role)}" onchange="updUser(${i},'role',this.value)"></td>
+    <td><select class="form-select form-select-sm" onchange="updUser(${i},'perm',this.value)"><option value="staff" ${u.perm !== 'admin' ? 'selected' : ''}>staff</option><option value="admin" ${u.perm === 'admin' ? 'selected' : ''}>admin</option></select></td>
+    <td><select class="form-select form-select-sm" onchange="updUser(${i},'status',this.value)"><option value="ใช้งาน" ${u.status !== 'ระงับ' ? 'selected' : ''}>ใช้งาน</option><option value="ระงับ" ${u.status === 'ระงับ' ? 'selected' : ''}>ระงับ</option></select></td>
+    <td><input type="text" class="form-control form-control-sm" placeholder="เว้นว่าง = รหัสเดิม" autocomplete="off" value="${esc(u.password || '')}" onchange="updUser(${i},'password',this.value)"></td>
+    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="deleteUserRow(${i})">ลบ</button></td></tr>`).join('');
+}
+function updUser(i, f, v) { tempUsers[i][f] = v; settingsDirty = true; }
+function addUserRow() {
+  const name = val('newUserName').trim(), pass = val('newUserPass').trim();
+  if (!name) return;
+  if (!pass) { alert('กรุณากำหนดรหัสผ่านให้ผู้ใช้ใหม่'); return; }
+  if (tempUsers.some(u => u.name.toLowerCase() === name.toLowerCase())) { alert('มีชื่อผู้ใช้นี้แล้ว'); return; }
+  tempUsers.push({ name: name, role: val('newUserRole').trim() || 'เจ้าหน้าที่คลังยา', perm: val('newUserPerm'), status: 'ใช้งาน', password: pass });
+  ['newUserName', 'newUserRole', 'newUserPass'].forEach(id => { $(id).value = ''; });
+  settingsDirty = true; renderUsersTable();
+}
+function deleteUserRow(i) {
+  if (tempUsers[i].name === (ME && ME.name)) { alert('ลบบัญชีที่กำลังใช้งานอยู่ไม่ได้'); return; }
+  tempUsers.splice(i, 1); settingsDirty = true; renderUsersTable();
+}
+
+function handleLogoUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      const size = 180, c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+      const m = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
+      tempLogoData = c.toDataURL('image/jpeg', 0.85);
+      settingsDirty = true; applySettingsUI(); fillSettingsLogoPreview();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function clearLogo() { tempLogoData = ''; $('cfgLogoFile').value = ''; settingsDirty = true; applySettingsUI(); fillSettingsLogoPreview(); }
+
+function saveAllSettings() {
+  const btn = $('btnSaveSettings'), msg = $('settingsSaveMsg');
+  const theme = val('cfgTheme') || 'moph';
+  applyThemeClass(theme);
+  const payload = {
+    settings: { 'หน่วยงานหลัก': val('cfgMainOrg').trim(), 'ชื่อหน่วยบริการ': val('cfgClinic').trim(), 'ปีงบประมาณ': val('cfgFiscal').trim(),
+      'ชื่อผู้จัดทำ': val('cfgMakerName').trim(), 'ตำแหน่งผู้จัดทำ': val('cfgMakerPos'), 'ชื่อผู้รับรอง': val('cfgApproverName').trim(),
+      'ตำแหน่งผู้รับรอง': val('cfgApproverPos'), 'โลโก้สำนักงาน': tempLogoData, 'ธีมระบบ': theme },
+    users: tempUsers
+  };
+  btn.disabled = true; msg.className = 'small fw-bold mb-2 text-warning'; msg.innerText = 'กำลังบันทึก...';
+  callServer('saveSettingsAndUsers', [payload], data => {
+    btn.disabled = false; settingsDirty = false; applyData(data);
+    msg.className = 'small fw-bold mb-2 text-success'; msg.innerText = 'บันทึกเรียบร้อยแล้ว';
+  }, () => { btn.disabled = false; msg.className = 'small fw-bold mb-2 text-danger'; msg.innerText = 'บันทึกไม่สำเร็จ'; });
+}
+
+function exportBackupExcel() {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet((DB.items || []).map((it, i) => ({
+    'ลำดับที่': i + 1, 'ItemID': it.id, 'ชื่อยา/เวชภัณฑ์': it.name, 'หมวดหมู่ใหญ่': it.mainGroup, 'หมวดหมู่ย่อย': it.category,
+    'คงเหลือ': it.currentStock, 'จุดสั่งซื้อขั้นต่ำ': it.minStock, 'สถานะ': it.status }))), 'รายการยา');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet((DB.transactions || []).map((t, i) => ({
+    'ลำดับที่': i + 1, 'วันที่': t.date, 'ประเภท': t.type, 'เลขที่เอกสาร': t.docRef, 'ItemID': t.itemId, 'ชื่อรายการ': t.itemName, 'หน่วยนับ': t.unit, 'Lot No.': t.lotNo,
+    'วันหมดอายุ': t.expDate, 'จำนวน': t.qty, 'ราคาต่อหน่วย': t.unitPrice, 'มูลค่ารวม': t.totalPrice, 'รับจาก/จ่ายให้': t.sourceOrDest, 'ผู้บันทึก': t.recorder }))), 'ประวัติรับจ่าย');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet((DB.openingStock || []).map((o, i) => ({
+    'ลำดับที่': i + 1, 'ปีงบประมาณ': o.fiscalYear, 'วันที่': o.date, 'ItemID': o.itemId, 'ชื่อรายการ': o.itemName, 'หน่วยนับ': o.unit, 'Lot No.': o.lotNo, 'วันหมดอายุ': o.expDate,
+    'จำนวนยกมา': o.qty, 'ราคาต่อหน่วย': o.unitPrice, 'ที่มา': o.sourceOrDest }))), 'ยอดยกมา');
+  XLSX.writeFile(wb, 'สำรองข้อมูล_คลังยา_v' + APP_VER + '.xlsx');
+}
+function importExcelFile() {
+  const input = $('excelImportFile');
+  if (!input.files || !input.files[0]) { alert('กรุณาเลือกไฟล์ Excel ก่อน'); return; }
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+    const mapped = rows.map(r => ({
+      name: String(r['ชื่อยา/เวชภัณฑ์'] || r['ชื่อยา'] || r['รายการ'] || '').trim(),
+      mainGroup: r['หมวดหมู่ใหญ่'] || r['หมวดหมู่หลัก'] || 'เวชภัณฑ์ยา',
+      category: r['หมวดหมู่ย่อย'] || r['หมวดหมู่'] || 'ยาเม็ด - ยาผง', unit: r['หน่วยนับ'] || 'หน่วย',
+      unitPrice: r['ราคาต่อหน่วย'] || r['ราคา'] || 0, openQty: r['ยอดยกมา'] || r['คงเหลือ'] || 0,
+      minStock: r['จุดสั่งซื้อขั้นต่ำ'] || 0, expDate: toISODate(r['วันหมดอายุ']), lotNo: r['Lot No.'] || '-'
+    })).filter(x => x.name);
+    if (!mapped.length) { alert('ไม่พบข้อมูลในไฟล์ Excel'); return; }
+    $('importStatus').innerText = 'กำลังนำเข้า ' + mapped.length + ' รายการ...';
+    callServer('importExcelRows', [mapped], res => {
+      applyData(res);
+      $('importStatus').innerText = `นำเข้าสำเร็จ ${res.importedCount} รายการ (เพิ่มยอดยกมา ${res.openingAdded})`;
+    });
+  };
+  reader.readAsArrayBuffer(input.files[0]);
+}
+</script>
+</body>
+</html>
