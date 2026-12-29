@@ -233,10 +233,9 @@
                     <div class="col-6">
   <label class="form-label small fw-bold">วันที่ทำรายการ</label>
   <div class="input-group">
-    <input type="text" id="txDate" class="form-control" placeholder="เช่น 01012569 หรือคลิกปฏิทิน" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);" required>
-    <input type="date" id="txDateCalendar" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; document.getElementById('txDate').value = `${d} ${mn[m]} ${y}`; } }">
+    <input type="text" id="txDate" class="form-control" placeholder="เช่น 01012569" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);" required>
+    <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; this.previousElementSibling.value = `${d} ${mn[m]} ${y}`; } }">
   </div>
-  <div class="form-text" id="txDateHint">พิมพ์ 01012569 หรือคลิกปฏิทินขวา</div>
 </div>
 
                   <div class="mb-2">
@@ -292,10 +291,12 @@
                       <input type="text" id="txExp" class="form-control" placeholder="31/12/2569">
                     </div>
                     <div class="col-6">
-                      <label class="form-label small fw-bold">เลขที่เอกสาร</label>
-                      <input type="text" id="txDoc" class="form-control" placeholder="เช่น บ.01/2570">
-                    </div>
-                  </div>
+  <label class="form-label small fw-bold">วันหมดอายุ</label>
+  <div class="input-group">
+    <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);">
+    <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; this.previousElementSibling.value = `${d} ${mn[m]} ${y}`; } }">
+  </div>
+</div>
 
                   <div class="row g-2 mb-2">
                     <div class="col-6">
@@ -899,7 +900,7 @@ function periodControlsHTML(p, onChange) {
     <div id="${p}WrapQuarter">${lab('ไตรมาส')}<select id="${p}Quarter" class="form-select form-select-sm" onchange="${onChange}">
       <option value="1">1 (ต.ค.–ธ.ค.)</option><option value="2">2 (ม.ค.–มี.ค.)</option><option value="3">3 (เม.ย.–มิ.ย.)</option><option value="4">4 (ก.ค.–ก.ย.)</option></select></div>
     <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
-    <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div>`;
+    <div id="${p}To">${lab('ถึงวันที่')}</div><input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา: แด๊ พันจอก</div>`;
 }
 function onPeriodMode(p) {
   const m = val(p + 'Mode');
@@ -1750,6 +1751,19 @@ function importExcelFile() {
 
   return value;
 
+}
+function formatThaiDateInput(value) {
+  let cleaned = value.replace(/\D/g, '');
+  if (cleaned.length === 8) {
+    let d = parseInt(cleaned.substring(0, 2), 10);
+    let m = parseInt(cleaned.substring(2, 4), 10);
+    let y = parseInt(cleaned.substring(4, 8), 10);
+    const months = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${d} ${months[m]} ${y}`;
+    }
+  }
+  return value;
 }
 function formatThaiDateInput(value) {
   let cleaned = value.replace(/\D/g, '');
