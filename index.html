@@ -1799,5 +1799,10 @@ setTimeout(() => {
     };
   }
 }, 1000);
+document.addEventListener('click', function(e) {
+  if (e.target && (e.target.id === 'btnLogin' || e.target.closest('#btnLogin'))) {
+    alert('จับคลิกปุ่มเข้าสู่ระบบได้แล้ว!');
+  }
+});
 </body>
 </html>
