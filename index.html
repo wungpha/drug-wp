@@ -1783,5 +1783,21 @@ window.addEventListener('load', function() {
     };
   }
 });
+setTimeout(() => {
+  const btn = document.getElementById('btnLogin');
+  if (btn) {
+    btn.onclick = async function(e) {
+      if (e) e.preventDefault();
+      alert('กดปุ่มแล้ว! กำลังทดสอบระบบ...');
+      try {
+        const res = await fetch('https://drug.wungpha.workers.dev');
+        const text = await res.text();
+        alert('เชื่อมต่อสำเร็จ: ' + text.substring(0, 50));
+      } catch (err) {
+        alert('เกิดข้อผิดพลาด: ' + err.message);
+      }
+    };
+  }
+}, 1000);
 </body>
 </html>
