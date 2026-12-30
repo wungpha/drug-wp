@@ -1743,16 +1743,16 @@ function formatThaiDateInput(value) {
   return value;
 }
 function parseSmartDate(str) {
-     let clean = String(str || '').replace(/\D/g, '');
-     if (clean.length === 8) {
-       let d = clean.substring(0, 2);
-       let m = clean.substring(2, 4);
-       let y = parseInt(clean.substring(4, 8), 10);
-       if (y > 2400) { y -= 543; }
-       return `${y}-${m}-${d}`;
-     }
-     return str;
-   }
+  let clean = String(str || "").replace(/\D/g, "");
+  if (clean.length === 8) {
+    let d = clean.substring(0, 2);
+    let m = clean.substring(2, 4);
+    let y = parseInt(clean.substring(4, 8), 10);
+    if (y > 2400) { y -= 543; }
+    return `${y}-${m}-${d}`;
+  }
+  return str;
+}
 function formatExpDisplay(isoStr) {
   if (!isoStr) return '-';
   const p = String(isoStr).split('T')[0].split('-');
