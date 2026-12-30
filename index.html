@@ -294,25 +294,18 @@
                   </div>
 
                   <div class="row g-2 mb-2">
-                    <div class="col-6">
-                      <label class="form-label small fw-bold">วันหมดอายุ</label>
-                      <div class="input-group">
-                        <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);">
-                        <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; this.previousElementSibling.value = `${d} ${mn[m]} ${y}`; } }">
-                      </div>
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
-                      <input type="text" id="txSource" class="form-control">
-                    </div>
-                  </div>
-
-                  <div class="row g-2 mb-2">
-                    <div class="col-12">
-                      <label class="form-label small fw-bold">ผู้บันทึก</label>
-                      <input type="text" id="txRecorder" class="form-control">
-                    </div>
-                  </div>
+  <div class="col-6">
+    <label class="form-label small fw-bold">วันหมดอายุ (พิมพ์ติดกัน 8 หลัก เช่น 31122570)</label>
+    <div class="input-group">
+      <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" maxlength="8">
+      <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); $('txExpDate').value = String(d).padStart(2,'0') + String(m).padStart(2,'0') + y; } }">
+    </div>
+  </div>
+  <div class="col-6">
+    <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
+    <input type="text" id="txSource" class="form-control">
+  </div>
+</div>
 
                   <div class="d-flex gap-2 mt-3">
                     <button type="submit" class="btn btn-success flex-fill" id="btnSubmitTx">บันทึกข้อมูล</button>
@@ -1088,9 +1081,19 @@ function submitTx(e) {
   e.preventDefault();
   const btn = $('btnSubmitTx');
   if (!val('txItemSelect')) { alert('กรุณาเลือกรายการยา/เวชภัณฑ์'); return; }
-  const payload = { txId: val('txEditId'), type: val('txType'), date: val('txDateISO'), itemId: val('txItemSelect'), qty: val('txQty'),
-    unit: val('txUnit').trim(), unitPrice: val('txPrice'), lotNo: val('txLot').trim(), expDate: parseThaiDateToISO(val('txExpDate')),
-    sourceOrDest: val('txSource'), recorder: val('txRecorder').trim() };
+  const payload = { 
+    txId: val('txEditId'), 
+    type: val('txType'), 
+    date: val('txDateISO'), 
+    itemId: val('txItemSelect'), 
+    qty: val('txQty'),
+    unit: val('txUnit').trim(), 
+    unitPrice: val('txPrice'), 
+    lotNo: val('txLot').trim(), 
+    expDate: parseSmartDate(val('txExpDate')), 
+    sourceOrDest: val('txSource'), 
+    recorder: val('txRecorder').trim() 
+  };
   btn.disabled = true;
   callServer('saveTransaction', [payload], data => {
     btn.disabled = false;
@@ -1187,6 +1190,7 @@ function adminEditTxRecord(id, isOpening) {
   }
 }
 
+// ค้นหาฟังก์ชัน adminDelTxRecord เดิมแล้วเปลี่ยนเป็นแบบนี้:
 function adminDelTxRecord(id, isOpening) {
   if (!confirm('ยืนยันลบประวัติรายการนี้?\n(สต็อกจะถูกคำนวณใหม่ทันที)')) return;
   callServer('deleteEntryRecord', [id, isOpening], data => { applyData(data); toast('ลบประวัติแล้ว'); });
@@ -1706,6 +1710,17 @@ function formatThaiDateInput(value) {
   }
   return value;
 }
+function parseSmartDate(str) {
+     let clean = String(str || '').replace(/\D/g, '');
+     if (clean.length === 8) {
+       let d = clean.substring(0, 2);
+       let m = clean.substring(2, 4);
+       let y = parseInt(clean.substring(4, 8), 10);
+       if (y > 2400) { y -= 543; }
+       return `${y}-${m}-${d}`;
+     }
+     return str;
+   }
 </script>
 </body>
 </html>
