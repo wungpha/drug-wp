@@ -781,6 +781,12 @@ function enterMainSystem() {
   showPage('dashboard', document.querySelector('.sidebar .menu-btn'));
   renderAllViews();
 }
+document.addEventListener('DOMContentLoaded', function() {
+  const loginForm = document.querySelector('form') || document.getElementById('loginForm') || document.forms[0];
+  if (loginForm) {
+    loginForm.onsubmit = function(e) { handleLogin(e); };
+  }
+});
 
 function logoutSystem(silent) {
   TOKEN = ''; ME = null;
