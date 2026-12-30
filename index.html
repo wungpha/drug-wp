@@ -1126,19 +1126,45 @@ function renderTxHistory() {
   const tbody = $('txHistoryBody'), adm = isAdmin();
   if (!displayRows.length) { tbody.innerHTML = `<tr><td colspan="${adm ? 12 : 11}" class="text-center text-muted py-3">ไม่พบประวัติการทำรายการ</td></tr>`; return; }
 
-  tbody.innerHTML = displayRows.slice(0, 100).map(r => {
+ tbody.innerHTML = displayRows.slice(0, 100).map(r => {
+
     const cls = r.type === 'รับเข้า' ? 'text-success' : r.type === 'ยกมา' ? 'text-primary' : 'text-danger';
+
     return `<tr>
-      <td class="text-center fw-bold">${r.seqNo}</td><td>${esc(toThaiShortDate(r.date))}</td><td class="fw-bold ${cls}">${esc(r.type)}</td>
-      <td>${esc(r.name)}</td><td class="text-end">${r.qty}</td><td>${esc(r.unit || 'หน่วย')}</td><td class="text-end">${Number(r.price).toFixed(2)}</td>
-      <td class="text-center">${esc(r.exp ? formatExpDisplay(r.exp) : '-')}</td>
-      <td>${esc(r.doc)}</td><td>${esc(r.rec)}</td>
+
+      <td class="text-center fw-bold">${r.seqNo}</td>
+
+      <td>${esc(toThaiShortDate(r.date))}</td>
+
+      <td class="fw-bold ${cls}">${esc(r.type)}</td>
+
+      <td>${esc(r.name)}</td>
+
+      <td class="text-end">${r.qty}</td>
+
+      <td>${esc(r.unit || 'หน่วย')}</td>
+
+      <td class="text-end">${Number(r.price).toFixed(2)}</td>
+
+      <td class="text-center"><code>${esc(r.lot || '-')}</code></td>
+
+      <td class="text-center">${esc(formatExpDisplay(r.exp))}</td>
+
+      <td>${esc(r.doc)}</td>
+
+      <td>${esc(r.rec)}</td>
+
       ${adm ? `<td class="text-center">
+
         <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" data-id="${esc(r.id)}" data-open="${r.isOpening ? 1 : 0}" onclick="adminEditTxRecord(this.dataset.id, this.dataset.open === '1')">แก้ไข</button>
+
         <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-id="${esc(r.id)}" data-open="${r.isOpening ? 1 : 0}" onclick="adminDelTxRecord(this.dataset.id, this.dataset.open === '1')">ลบ</button>
-      </td>` : ''}</tr>`;
+
+      </td>` : ''}
+
+    </tr>`;
+
   }).join('');
-}
 
 function askFields(fields) {
   const out = {};
