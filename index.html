@@ -298,7 +298,7 @@
     <label class="form-label small fw-bold">วันหมดอายุ (พิมพ์ติดกัน 8 หลัก เช่น 31122570)</label>
     <div class="input-group">
       <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" maxlength="8">
-      <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); $('txExpDate').value = String(d).padStart(2,'0') + String(m).padStart(2,'0') + y; } }">
+      <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); document.getElementById('txExpDate').value = String(d).padStart(2,'0') + String(m).padStart(2,'0') + y; } }">
     </div>
   </div>
   <div class="col-6">
