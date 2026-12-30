@@ -1600,24 +1600,47 @@ function handleLogoUpload(ev) {
 function clearLogo() { tempLogoData = ''; $('cfgLogoFile').value = ''; settingsDirty = true; applySettingsUI(); fillSettingsLogoPreview(); }
 
    function saveAllSettings() {
-     const btn = $('btnSaveSettings'), msg = $('settingsSaveMsg');
-     const theme = val('cfgTheme') || 'moph';
-     applyThemeClass(theme);
-     const payload = {
-       settings: { 'หน่วยงานหลัก': val('cfgMainOrg').trim(), 'ชื่อหน่วยบริการ': val('cfgClinic').trim(), 'ปีงบประมาณ': val('cfgFiscal').trim(),
-         'ชื่อผู้จัดทำ': val('cfgMakerName').trim(), 'ตำแหน่งผู้จัดทำ': val('cfgMakerPos'), 'ชื่อผู้รับรอง': val('cfgApproverName').trim(),
-         'ตำแหน่งผู้รับรอง': val('cfgApproverPos'), 'โลโก้สำนักงาน': tempLogoData, 'ธีมระบบ': theme },
-       users: tempUsers
-     };
-     btn.disabled = true; msg.className = 'small fw-bold mb-2 text-warning'; msg.innerText = 'กำลังบันทึก...';
-     callServer('saveSettingsAndUsers', [payload], data => {
-       btn.disabled = false; settingsDirty = false; 
-       applyData(data.data || data);
-       applySettingsUI(); // อัปเดตหัวเว็บและข้อมูลทันที
-       renderCurrentPage(); // อัปเดตหน้าปัจจุบันทันที
-       msg.className = 'small fw-bold mb-2 text-success'; msg.innerText = 'บันทึกเรียบร้อยแล้ว';
-     }, () => { btn.disabled = false; msg.className = 'small fw-bold mb-2 text-danger'; msg.innerText = 'บันทึกไม่สำเร็จ'; });
-   }
+  const btn = $('btnSaveSettings'), msg = $('settingsSaveMsg');
+  const theme = val('cfgTheme') || 'moph';
+  applyThemeClass(theme);
+  const payload = {
+    settings: { 'หน่วยงานหลัก': val('cfgMainOrg').trim(), 'ชื่อหน่วยบริการ': val('cfgClinic').trim(), 'ปีงบประมาณ': val('cfgFiscal').trim(),
+      'ชื่อผู้จัดทำ': val('cfgMakerName').trim(), 'ตำแหน่งผู้จัดทำ': val('cfgMakerPos'), 'ชื่อผู้รับรอง': val('cfgApproverName').trim(),
+      'ตำแหน่งผู้รับรอง': val('cfgApproverPos'), 'โลโก้สำนักงาน': tempLogoData, 'ธีมระบบ': theme },
+    users: tempUsers
+  };
+  btn.disabled = true; msg.className = 'small fw-bold mb-2 text-warning'; msg.innerText = 'กำลังบันทึก...';
+
+  callServer('saveSettingsAndUsers', [payload], res => {
+    btn.disabled = false;
+    console.log('Response จากเซิร์ฟเวอร์:', res);
+
+    // ถ้า Worker แจ้ง Error กลับมา ให้แสดงสาเหตุ และไม่แตะข้อมูลยาเด็ดขาด
+    if (!res || res.ok === false) {
+      msg.className = 'small fw-bold mb-2 text-danger';
+      msg.innerText = 'บันทึกไม่สำเร็จ: ' + ((res && res.message) || 'ไม่ทราบสาเหตุ');
+      alert('บันทึกไม่สำเร็จ: ' + ((res && res.message) || 'ไม่ทราบสาเหตุ'));
+      return;
+    }
+
+    const data = res.data || res;
+    // ถ้าไม่มีรายการยาส่งกลับมา ให้คงข้อมูลยาเดิมไว้
+    if (!Array.isArray(data.items)) {
+      msg.className = 'small fw-bold mb-2 text-danger';
+      msg.innerText = 'เซิร์ฟเวอร์ไม่ได้ส่งข้อมูลยากลับมา (ข้อมูลเดิมยังอยู่)';
+      return;
+    }
+
+    settingsDirty = false;
+    applyData(data);
+    applySettingsUI();
+    renderCurrentPage();
+    msg.className = 'small fw-bold mb-2 text-success'; msg.innerText = 'บันทึกเรียบร้อยแล้ว';
+  }, () => {
+    btn.disabled = false;
+    msg.className = 'small fw-bold mb-2 text-danger'; msg.innerText = 'บันทึกไม่สำเร็จ';
+  });
+}
 
 function exportBackupExcel() {
   const wb = XLSX.utils.book_new();
