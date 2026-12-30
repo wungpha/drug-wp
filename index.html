@@ -1552,7 +1552,7 @@ function printRequisition(index) {
     <div class="sign">ลงชื่อ ..................................<br>ผู้จ่าย<br>(..................................)</div>
     <div class="sign">ลงชื่อ ..................................<br>ผู้อนุมัติ<br>(${esc(approverName) || '..................................'})<br><small>${approverPos}</small></div>
   </div>
-    <script>window.onload = function () { setTimeout(function () { window.print(); }, 500); };</script>
+    window.onload = function () { setTimeout(function () { window.print(); }, 500); };
 </body>
 </html>`;
   popup.document.open();
