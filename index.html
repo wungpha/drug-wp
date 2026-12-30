@@ -95,19 +95,23 @@
       </div>
     </div>
     
- <!-- โซนปีงบประมาณด้านบน (ขนาดปกติ) และแถวล่าง (ขนาดเล็กกะทัดรัด) -->
+ <!-- โซนปีงบประมาณด้านบน และแถวล่างจัดเรียงใหม่ -->
 <div class="d-flex flex-column align-items-end">
-  <!-- แถวบน: ปีงบประมาณขนาดปกติ -->
+  <!-- แถวบน: ปีงบประมาณ -->
   <div class="header-fiscal-pill mb-1">
     ปีงบประมาณ พ.ศ. <span id="topFiscal">-</span>
   </div>
   
-  <!-- แถวล่าง: ปุ่มและข้อมูลขนาดเล็ก -->
-  <div class="d-flex align-items-center gap-2">
-    <button type="button" class="btn btn-success btn-sm fw-bold py-0 px-2" style="font-size: 0.75rem;" onclick="refreshData()">รีเฟรช</button>
-    <span class="badge bg-secondary" style="font-size: 0.7rem;">เวอร์ชัน 1.2.0</span>
-    <span class="text-white fw-semibold" style="font-size: 0.75rem; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">ผู้พัฒนา: แด๊ พันจอก</span>
-    <button type="button" class="btn btn-danger btn-sm fw-bold py-0 px-2" style="font-size: 0.75rem;" onclick="logoutSystem()">ออกจากระบบ</button>
+  <!-- แถวล่าง: เวอร์ชัน, ผู้พัฒนา และปุ่มรีเฟรช -->
+  <div class="d-flex align-items-center gap-2 justify-content-end">
+    <!-- ป้ายเวอร์ชัน -->
+    <span class="badge bg-dark px-2 py-1" style="font-size: 0.72rem;">เวอร์ชัน 1.2.0</span>
+    
+    <!-- ผู้พัฒนา -->
+    <span class="badge bg-light text-dark fw-bold px-2 py-1 border border-success shadow-sm" style="font-size: 0.75rem;">ผู้พัฒนา : แด้ พันจอก</span>
+    
+    <!-- ปุ่มรีเฟรช -->
+    <button type="button" class="btn btn-success btn-sm fw-bold px-3 py-1 shadow-sm" style="font-size: 0.78rem;" onclick="refreshData()">รีเฟรช</button>
   </div>
 </div>
   </header>
