@@ -852,7 +852,7 @@ function periodControlsHTML(p, onChange) {
     <div id="${p}WrapQuarter">${lab('ไตรมาส')}<select id="${p}Quarter" class="form-select form-select-sm" onchange="${onChange}">
       <option value="1">1 (ต.ค.–ธ.ค.)</option><option value="2">2 (ม.ค.–มี.ค.)</option><option value="3">3 (เม.ย.–มิ.ย.)</option><option value="4">4 (ก.ค.–ก.ย.)</option></select></div>
     <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
-    <div id="${p}To">${lab('ถึงวันที่')}</div><input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา: แด๊ พันจอก</div>`;
+    <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา : แด้ พันจอก</div>`;
 }
 function onPeriodMode(p) {
   const m = val(p + 'Mode');
