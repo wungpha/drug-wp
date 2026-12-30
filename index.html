@@ -89,17 +89,24 @@
 
 <div id="mainAppShell" class="app-wrapper d-none">
   <header class="official-header-full">
-    <div class="office-brand-wrap">
-      <img id="headerOfficeLogo" src="" alt="โลโก้" class="office-logo-circle d-none">
-      <div id="headerOfficePlaceholder" class="office-logo-placeholder">รพ.สต.</div>
-      <div class="header-title-area">
-        <div class="small fw-bold opacity-90">ระบบบริหารเวชภัณฑ์</div>
-        <h4 class="fw-bold mb-0" id="headerClinicName">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา</h4>
-        <div class="small fw-semibold opacity-95" id="headerOrgName">องค์การบริหารส่วนจังหวัดตาก</div>
-      </div>
+  <div class="office-brand-wrap">
+    <img id="headerOfficeLogo" src="" alt="โลโก้" class="office-logo-circle d-none">
+    <div id="headerOfficePlaceholder" class="office-logo-placeholder">รพ.สต.</div>
+    <div class="header-title-area">
+      <div class="small fw-bold opacity-90">ระบบบริหารเวชภัณฑ์</div>
+      <h4 class="fw-bold mb-0" id="headerClinicName">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา</h4>
+      <div class="small fw-semibold opacity-95" id="headerOrgName">องค์การบริหารส่วนจังหวัดตาก</div>
     </div>
+  </div>
+  
+  <!-- โซนปีงบประมาณและข้อมูลสถานะ/เวอร์ชันรวมไว้ที่เดียวกัน -->
+  <div class="d-flex flex-column align-items-end">
     <div class="header-fiscal-pill">ปีงบประมาณ พ.ศ. <span id="topFiscal">-</span></div>
-  </header>
+    <div class="small text-white opacity-75 mt-1" style="font-size: 0.75rem;">
+      | <span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา: แด๊ พันจอก
+    </div>
+  </div>
+</header>
 
   <div class="app-body-shell">
     <aside class="sidebar">
