@@ -60,6 +60,7 @@
 <body class="theme-moph">
 <div id="toastBox" class="toast-box"></div>
 
+<!-- ล็อกอิน (ลบแถบสถานะ Google Sheet ออกแล้ว) -->
 <div id="loginScreen" class="login-overlay">
   <div class="login-card">
     <div class="text-center mb-3">
@@ -94,14 +95,25 @@
       </div>
     </div>
     
+ <!-- โซนปีงบประมาณด้านบน และแถวล่างจัดเรียงใหม่ -->
 <div class="d-flex flex-column align-items-end">
+  <!-- แถวบน: ปีงบประมาณ -->
   <div class="header-fiscal-pill mb-1">
     ปีงบประมาณ พ.ศ. <span id="topFiscal">-</span>
   </div>
+  
+  <!-- แถวล่าง: ปุ่มรีเฟรช, เวอร์ชัน, และ ผู้พัฒนา -->
   <div class="d-flex align-items-center gap-2 justify-content-end">
+        
+    <!-- ป้ายเวอร์ชัน -->
     <span class="badge bg-dark px-2 py-1" style="font-size: 0.72rem;">เวอร์ชัน 1.2.0</span>
+    
+    <!-- ผู้พัฒนา -->
     <span class="badge bg-light text-dark fw-bold px-2 py-1 border border-success shadow-sm" style="font-size: 0.75rem;">ผู้พัฒนา : แด้ พันจอก</span>
+
+    <!-- ปุ่มรีเฟรช -->
     <button type="button" class="btn btn-success btn-sm fw-bold px-3 py-1 shadow-sm" style="font-size: 0.78rem;" onclick="refreshData()">รีเฟรช</button>
+    
   </div>
 </div>
   </header>
@@ -282,15 +294,24 @@
                   </div>
 
                   <div class="row g-2 mb-2">
-                    <div class="col-6">
-                      <label class="form-label small fw-bold">วันหมดอายุ (พิมพ์ติดกัน 8 หลัก เช่น 31122570)</label>
-                      <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" maxlength="8">
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
-                      <input type="text" id="txSource" class="form-control">
-                    </div>
-                  </div>
+
+  <div class="col-6">
+
+    <label class="form-label small fw-bold">วันหมดอายุ (พิมพ์ติดกัน 8 หลัก เช่น 31122570)</label>
+
+    <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" maxlength="8">
+
+  </div>
+
+  <div class="col-6">
+
+    <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
+
+    <input type="text" id="txSource" class="form-control">
+
+  </div>
+
+</div>
 
                   <div class="d-flex gap-2 mt-3">
                     <button type="submit" class="btn btn-success flex-fill" id="btnSubmitTx">บันทึกข้อมูล</button>
@@ -558,6 +579,8 @@ const APP_VER = '1.2.0';
 const WORKER_URL = 'https://drug.wungpha.workers.dev';
 const K_TOKEN = 'WANGPHA_TOKEN_V119', K_THEME = 'WANGPHA_THEME_V119';
 const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const GROUPS = ['เวชภัณฑ์ยา', 'เวชภัณฑ์ไม่ใช่ยา'];
+const REQ_NOTE_RE = /^เบิกย่อย[|:]\s*/;
 
 let DB = { items: [], openingStock: [], transactions: [], settings: [], users: [], warnings: [] };
 let IDX = { open: {}, tx: {} };
@@ -601,6 +624,28 @@ function parseThaiDateToISO(thDate) {
   }
   return thDate;
 }
+function setExpMode(mode) {
+  expMode = mode;
+  const btnTH = $('btnModeTH'), btnEN = $('btnModeEN'), input = $('txExp');
+  if (btnTH && btnEN && input) {
+    btnEN.className = mode === 'EN' ? 'btn btn-outline-success active py-0 px-2' : 'btn btn-outline-secondary py-0 px-2';
+    btnTH.className = mode === 'TH' ? 'btn btn-outline-success active py-0 px-2' : 'btn btn-outline-secondary py-0 px-2';
+    input.placeholder = mode === 'TH' ? '31/12/2569' : '31/12/2026';
+  }
+}
+function parseExpDateToISO(inputStr) {
+  if (!inputStr) return '';
+  inputStr = String(inputStr).trim();
+  const parts = inputStr.split('/').map(Number);
+  if (parts.length === 3 && parts.every(x => !isNaN(x))) {
+    let y = parts[2];
+    if (expMode === 'TH') { if (y > 2400) y -= 543; else if (y < 100) y += 2500 - 543; }
+    else if (y < 100) y += 2000;
+    return `${y}-${pad2(parts[1])}-${pad2(parts[0])}`;
+  }
+  return inputStr;
+}
+function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function fyOf(iso) { const p = String(iso).split('-').map(Number); return p[0] + 543 + (p[1] >= 10 ? 1 : 0); }
 function fyRange(fy) { return { from: (fy - 544) + '-10-01', to: (fy - 543) + '-09-30' }; }
 function activeFY() { return Number(DB.fy) || fyOf(todayISO()); }
@@ -611,6 +656,18 @@ function monthsUntilExp(expDate) {
   if (!expDate) return null;
   const diffDays = Math.ceil((new Date(expDate + 'T00:00:00Z').getTime() - Date.now()) / 86400000);
   return Math.round(diffDays / 30 * 10) / 10;
+}
+
+function calcLots(openList, txList) {
+  const map = {};
+  const lotOf = (lot, exp, price, unit) => (map[`${lot}|${exp}|${price}|${unit}`] = map[`${lot}|${exp}|${price}|${unit}`] || { lot: lot, exp: exp || '', price: Number(price) || 0, unit: unit || 'หน่วย', qty: 0 });
+  (openList || []).forEach(o => { const l = lotOf(o.lotNo || '-', o.expDate, o.unitPrice, o.unit); l.qty += Number(o.qty) || 0; if (o.expDate) l.exp = o.expDate; });
+  (txList || []).forEach(t => {
+    const l = lotOf(t.lotNo || '-', t.expDate, t.unitPrice, t.unit);
+    if (t.type === 'รับเข้า') { l.qty += Number(t.qty) || 0; if (Number(t.unitPrice)) l.price = Number(t.unitPrice); if (t.expDate) l.exp = t.expDate; }
+    else if (t.type === 'จ่ายออก') l.qty -= Number(t.qty) || 0;
+  });
+  return Object.values(map).filter(l => l.qty > 1e-9).map(l => Object.assign(l, { qty: r3(l.qty) }));
 }
 
 function toast(msg, kind) {
@@ -635,11 +692,15 @@ async function workerCall(action, token, args = []) {
 
 function callServer(fn, args, onOk, onFail) {
   workerCall(fn, TOKEN, args || [])
-    .then(res => { onOk(res); })
+    .then(res => {
+      onOk(res);
+    })
     .catch(err => {
       const msg = String(err?.message || err).replace(/^(Error|Exception):\s*/, '');
       if (/SESSION_EXPIRED/.test(msg)) {
-        if (!$('mainAppShell').classList.contains('d-none')) { alert('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่'); }
+        if (!$('mainAppShell').classList.contains('d-none')) {
+          alert('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่');
+        }
         logoutSystem(true);
         return;
       }
@@ -647,18 +708,22 @@ function callServer(fn, args, onOk, onFail) {
       if (onFail) onFail(err);
     });
 }
-
 function onPeriodMode(p) {
   const modeEl = document.getElementById(p + 'Mode');
   if (!modeEl) return;
   const mode = modeEl.value;
-  const show = { FY: mode !== 'custom', Month: mode === 'month', Quarter: mode === 'quarter', From: mode === 'custom', To: mode === 'custom' };
+  const show = {
+    FY: mode !== 'custom',
+    Month: mode === 'month',
+    Quarter: mode === 'quarter',
+    From: mode === 'custom',
+    To: mode === 'custom'
+  };
   Object.keys(show).forEach(k => {
     const el = document.getElementById(p + 'Wrap' + k);
     if (el) el.classList.toggle('d-none', !show[k]);
   });
 }
-
 document.addEventListener('DOMContentLoaded', function () {
   const modalEl = $('itemModal');
   if (modalEl && typeof bootstrap !== 'undefined') modalInstance = new bootstrap.Modal(modalEl);
@@ -779,6 +844,16 @@ function renderWarnings() {
 }
 
 function effOpenDate(o) { return o.date || fyRange(Number(o.fiscalYear) || activeFY()).from; }
+function balanceAt(itemId, d) {
+  const fy = fyOf(d), rg = fyRange(fy);
+  let q = 0;
+  (IDX.open[itemId] || []).forEach(o => { if (String(o.fiscalYear) === String(fy) && effOpenDate(o) <= d) q += Number(o.qty) || 0; });
+  (IDX.tx[itemId] || []).forEach(t => {
+    if (t.date < rg.from || t.date > d) return;
+    if (t.type === 'รับเข้า') q += Number(t.qty) || 0; else if (t.type === 'จ่ายออก') q -= Number(t.qty) || 0;
+  });
+  return r3(q);
+}
 
 function periodControlsHTML(p, onChange) {
   const mOpts = [10,11,12,1,2,3,4,5,6,7,8,9].map(m => `<option value="${m}">${TH_MONTHS[m - 1]}</option>`).join('');
@@ -791,16 +866,27 @@ function periodControlsHTML(p, onChange) {
     <div id="${p}WrapQuarter">${lab('ไตรมาส')}<select id="${p}Quarter" class="form-select form-select-sm" onchange="${onChange}">
       <option value="1">1 (ต.ค.–ธ.ค.)</option><option value="2">2 (ม.ค.–มี.ค.)</option><option value="3">3 (เม.ย.–มิ.ย.)</option><option value="4">4 (ก.ค.–ก.ย.)</option></select></div>
     <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
-    <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div>`;
+    <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา : แด้ พันจอก</div>`;
+}  
+function periodControlsHTML(p, onChange) {
+  const mOpts = [10,11,12,1,2,3,4,5,6,7,8,9].map(m => `<option value="${m}">${TH_MONTHS[m - 1]}</option>`).join('');
+  const lab = t => `<label class="form-label small fw-bold mb-0">${t}</label>`;
+  return `<div class="d-flex flex-wrap gap-2 align-items-end">
+    <div>${lab('ช่วงเวลา')}<select id="${p}Mode" class="form-select form-select-sm" onchange="onPeriodMode('${p}');${onChange}">
+      <option value="fy">ทั้งปีงบประมาณ</option><option value="month">รายเดือน</option><option value="quarter">รายไตรมาส</option><option value="custom">กำหนดช่วงเอง</option></select></div>
+    <div id="${p}WrapFY">${lab('ปีงบประมาณ พ.ศ.')}<input type="number" id="${p}FY" class="form-control form-control-sm" style="width:95px" onchange="${onChange}"></div>
+    <div id="${p}WrapMonth">${lab('เดือน')}<select id="${p}Month" class="form-select form-select-sm" onchange="${onChange}">${mOpts}</select></div>
+    <div id="${p}WrapQuarter">${lab('ไตรมาส')}<select id="${p}Quarter" class="form-select form-select-sm" onchange="${onChange}">
+      <option value="1">1 (ต.ค.–ธ.ค.)</option><option value="2">2 (ม.ค.–มี.ค.)</option><option value="3">3 (เม.ย.–มิ.ย.)</option><option value="4">4 (ก.ค.–ก.ย.)</option></select></div>
+    <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
+    <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา : แด้ พันจอก</div>`;
 }
-
 function syncFYInputs() {
   if (lastFY === activeFY()) return;
   lastFY = activeFY();
   if ($('rbFY')) { $('rbFY').value = lastFY; $('rbFrom').value = fyRange(lastFY).from; $('rbTo').value = fyRange(lastFY).to; }
   if ($('optFYInput')) $('optFYInput').value = lastFY;
 }
-
 function readPeriod(p) {
   const mode = val(p + 'Mode');
   const fy = Number(val(p + 'FY')) || activeFY();
@@ -882,7 +968,7 @@ function renderItemsPage() {
       ${adm ? `<td class="text-center">
         <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" data-id="${esc(it.id)}" onclick="openItemModal(this.dataset.id)">แก้ไข</button>
         <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-id="${esc(it.id)}" onclick="removeItem(this.dataset.id)">ลบ</button>
-      </td>` : ''}</tr>`;
+      ` : ''}</tr>`;
   }).join('');
 }
 
@@ -933,7 +1019,7 @@ function setDefaultTxDate() {
   $('txDate').value = toThaiShortDate(def);
 }
 function toggleOpeningFields() {
-  const isOpen = val('txType') === 'ยอดยกมา';
+  const isOpen = val('txType') === 'ยกมา';
   $('txDate').required = !isOpen;
 }
 
@@ -958,11 +1044,20 @@ function updateTxItemInfo() {
 
   if (it) {
     const itemUnit = String(it.unit || '').trim();
-    const unitExists = Array.from(unitSelect.options).some(option => option.value === itemUnit);
-    if (!unitSelect.value && itemUnit && unitExists) unitSelect.value = itemUnit;
+    const unitExists = Array.from(unitSelect.options)
+      .some(option => option.value === itemUnit);
 
-    const lots = (it.lots || []).map(l => `${l.lot}: ${l.qty} ${l.unit}`).join(', ');
-    $('txItemInfo').innerText = `คงเหลือรวม ${it.currentStock} | รายละเอียดแต่ละ Lot: ` + (lots || 'ไม่มี Lot คงเหลือ');
+    if (!unitSelect.value && itemUnit && unitExists) {
+      unitSelect.value = itemUnit;
+    }
+
+    const lots = (it.lots || [])
+      .map(l => `${l.lot}: ${l.qty} ${l.unit}`)
+      .join(', ');
+
+    $('txItemInfo').innerText =
+      `คงเหลือรวม ${it.currentStock} | รายละเอียดแต่ละ Lot: ` +
+      (lots || 'ไม่มี Lot คงเหลือ');
   } else {
     $('txItemInfo').innerText = '';
   }
@@ -983,6 +1078,7 @@ function resetTxForm() {
   ['txQty', 'txPrice', 'txLot', 'txExpDate', 'txSource', 'txUnit'].forEach(id => { $(id).value = ''; });
   populateTxDropdown('');
   setDefaultTxDate();
+  $('txRecorder').value = ME ? ME.name : '';
   $('btnSubmitTx').innerText = 'บันทึกข้อมูล';
   toggleOpeningFields();
 }
@@ -1002,7 +1098,7 @@ function submitTx(e) {
     lotNo: val('txLot').trim(), 
     expDate: parseSmartDate(val('txExpDate')), 
     sourceOrDest: val('txSource'), 
-    recorder: ME ? ME.name : 'เจ้าหน้าที่'
+    recorder: val('txRecorder').trim() 
   };
   btn.disabled = true;
   callServer('saveTransaction', [payload], data => {
@@ -1036,27 +1132,45 @@ function renderTxHistory() {
   const tbody = $('txHistoryBody'), adm = isAdmin();
   if (!displayRows.length) { tbody.innerHTML = `<tr><td colspan="${adm ? 12 : 11}" class="text-center text-muted py-3">ไม่พบประวัติการทำรายการ</td></tr>`; return; }
 
-  tbody.innerHTML = displayRows.slice(0, 100).map(r => {
+ tbody.innerHTML = displayRows.slice(0, 100).map(r => {
+
     const cls = r.type === 'รับเข้า' ? 'text-success' : r.type === 'ยกมา' ? 'text-primary' : 'text-danger';
+
     return `<tr>
+
       <td class="text-center fw-bold">${r.seqNo}</td>
+
       <td>${esc(toThaiShortDate(r.date))}</td>
+
       <td class="fw-bold ${cls}">${esc(r.type)}</td>
+
       <td>${esc(r.name)}</td>
+
       <td class="text-end">${r.qty}</td>
+
       <td>${esc(r.unit || 'หน่วย')}</td>
+
       <td class="text-end">${Number(r.price).toFixed(2)}</td>
+
       <td class="text-center"><code>${esc(r.lot || '-')}</code></td>
+
       <td class="text-center">${esc(formatExpDisplay(r.exp))}</td>
+
       <td>${esc(r.doc)}</td>
+
       <td>${esc(r.rec)}</td>
+
       ${adm ? `<td class="text-center">
+
         <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" data-id="${esc(r.id)}" data-open="${r.isOpening ? 1 : 0}" onclick="adminEditTxRecord(this.dataset.id, this.dataset.open === '1')">แก้ไข</button>
+
         <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-id="${esc(r.id)}" data-open="${r.isOpening ? 1 : 0}" onclick="adminDelTxRecord(this.dataset.id, this.dataset.open === '1')">ลบ</button>
+
       </td>` : ''}
+
     </tr>`;
+
   }).join('');
-}
 
 function askFields(fields) {
   const out = {};
@@ -1108,6 +1222,7 @@ function adminEditTxRecord(id, isOpening) {
   }
 }
 
+// ค้นหาฟังก์ชัน adminDelTxRecord เดิมแล้วเปลี่ยนเป็นแบบนี้:
 function adminDelTxRecord(id, isOpening) {
   if (!confirm('ยืนยันลบประวัติรายการนี้?\n(สต็อกจะถูกคำนวณใหม่ทันที)')) return;
   callServer('deleteEntryRecord', [id, isOpening], data => { applyData(data); toast('ลบประวัติแล้ว'); });
@@ -1119,7 +1234,6 @@ function saveTxFiscalYear() {
   if (!confirm('เปลี่ยนปีงบประมาณที่ใช้งานเป็น ' + fy + ' ?')) return;
   callServer('updateFiscalYearSetting', [fy], data => { applyData(data); resetTxForm(); toast('เปลี่ยนปีงบประมาณเป็น ' + fy + ' แล้ว'); });
 }
-
 function closeFY() {
   const fy = activeFY();
   if (!confirm(`ปิดงวดปีงบประมาณ พ.ศ. ${fy} และยกยอดคงเหลือไปปี พ.ศ. ${fy + 1} ?`)) return;
@@ -1134,7 +1248,6 @@ function populateRB301Dropdown(selectedId) {
     .forEach(it => sel.add(new Option(`${it.name} (${it.mainGroup})`, it.id)));
   if (selectedId && Array.from(sel.options).some(o => o.value === selectedId)) sel.value = selectedId;
 }
-
 function renderRB301() {
   const per = readPeriod('rb');
   const tbody = $('rb301Body');
@@ -1206,7 +1319,6 @@ function toggleOptMode() {
   $('optWrapFY').classList.toggle('d-none', mode !== 'yearly');
   $('optWrapDate').classList.toggle('d-none', mode !== 'asof');
 }
-
 function renderOPT() {
   const mode = val('optCycleMode') || 'yearly';
   const grpFilter = val('optGroupFilter') || 'all';
@@ -1219,14 +1331,17 @@ function renderOPT() {
     asOf = val('optDateInput') || todayISO();
     periodText = `ณ วันที่ ${toThaiDate(asOf)}`;
   }
-  if($('optMainTitle')) $('optMainTitle').innerText = 'รายงานมูลค่าคงคลังเวชภัณฑ์' + (grpFilter !== 'all' ? ` (${grpFilter})` : '');
-  if($('optPeriodLabel')) $('optPeriodLabel').innerText = periodText;
+  
+  if(document.getElementById('optMainTitle')) {
+    document.getElementById('optMainTitle').innerText = 'รายงานมูลค่าคงคลังเวชภัณฑ์' + (grpFilter !== 'all' ? ` (${grpFilter})` : '');
+  }
+  if(document.getElementById('optPeriodLabel')) {
+    document.getElementById('optPeriodLabel').innerText = periodText;
+  }
 }
 
 // ---------- เบิกยา ----------
-const REQ_NOTE_RE = /^เบิกย่อย[|:]\s*/;
 function isRequisitionTx(t) { return !!t && t.type === 'จ่ายออก' && REQ_NOTE_RE.test(String(t.note || '')); }
-
 function populateReqDropdown() {
   const sel = $('reqItemSelect'); if (!sel) return;
   const keep = sel.value, kw = String(val('reqFilter') || '').trim().toLowerCase();
@@ -1238,9 +1353,7 @@ function populateReqDropdown() {
   sel.value = (keep && items.some(it => it.id === keep)) ? keep : '';
   updateReqMax();
 }
-
 function reqQtyInCart(itemId) { return r3(reqCart.filter(l => l.itemId === itemId).reduce((s, l) => s + Number(l.qty || 0), 0)); }
-
 function updateReqMax() {
   const item = itemMap()[val('reqItemSelect')];
   const qtyInput = $('reqQty'), hint = $('reqStockHint');
@@ -1251,7 +1364,6 @@ function updateReqMax() {
   const lotText = (item.lots || []).slice().sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999')).map(l => `${l.lot}${l.exp ? ' (หมดอายุ ' + toThaiShortDate(l.exp) + ')' : ''}: ${l.qty}`).join(', ');
   hint.innerText = `คงเหลือ ${item.currentStock} ${item.unit || 'หน่วย'} | อยู่ในใบนี้แล้ว ${inCart}` + (lotText ? ` | Lot: ${lotText}` : '');
 }
-
 function renderReqCart() {
   const body = $('reqCartBody'); if (!body) return;
   const map = itemMap();
@@ -1262,7 +1374,6 @@ function renderReqCart() {
   }).join('');
   updateReqMax();
 }
-
 function addReqLine() {
   const itemId = val('reqItemSelect'), qty = Number(val('reqQty')), item = itemMap()[itemId];
   if (!item) { alert('กรุณาเลือกรายการยา/เวชภัณฑ์'); return; }
@@ -1272,9 +1383,7 @@ function addReqLine() {
   if (existing) existing.qty = newTotal; else reqCart.push({ itemId: itemId, qty: r3(qty) });
   $('reqQty').value = ''; $('reqFilter').value = ''; populateReqDropdown(); $('reqItemSelect').value = ''; renderReqCart(); $('reqFilter').focus();
 }
-
 function removeReqLine(index) { if (index < 0 || index >= reqCart.length) return; reqCart.splice(index, 1); renderReqCart(); }
-
 function resetReqForm() {
   const form = $('reqForm'); if (form) form.reset();
   reqCart = [];
@@ -1283,7 +1392,6 @@ function resetReqForm() {
   $('reqUser').value = ME ? ME.name : '';
   populateReqDropdown(); renderReqCart();
 }
-
 function submitRequisition(e) {
   e.preventDefault();
   if (!reqCart.length) { alert('กรุณาเพิ่มรายการยา/เวชภัณฑ์ในใบเบิกก่อนบันทึก'); return; }
@@ -1340,7 +1448,8 @@ function getRequisitionGroups() {
       lot: t.lotNo || '-', exp: t.expDate || '', price: Number(t.unitPrice) || 0
     });
   });
-  return Object.values(grouped).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.docRef).localeCompare(String(a.docRef)));
+  return Object.values(grouped).sort((a, b) =>
+    String(b.date).localeCompare(String(a.date)) || String(b.docRef).localeCompare(String(a.docRef)));
 }
 
 function renderReqHistory() {
@@ -1443,7 +1552,9 @@ function printRequisition(index) {
     <div class="sign">ลงชื่อ ..................................<br>ผู้จ่าย<br>(..................................)</div>
     <div class="sign">ลงชื่อ ..................................<br>ผู้อนุมัติ<br>(${esc(approverName) || '..................................'})<br><small>${approverPos}</small></div>
   </div>
-  <script>window.onload = function () { setTimeout(function () { window.print(); }, 500); };</script>
+  <script>
+    window.onload = function () { setTimeout(function () { window.print(); }, 500); };
+  <\/script>
 </body>
 </html>`;
 
@@ -1461,7 +1572,6 @@ function applyThemeClass(themeName) {
   const sel = $('cfgTheme'); if (sel) sel.value = cls.replace('theme-', '');
   lsSet(K_THEME, cls.replace('theme-', ''));
 }
-
 function applySettingsUI() {
   const s = DB.settings || {};
   const clinic = s['ชื่อหน่วยบริการ'] || '', org = s['หน่วยงานหลัก'] || '';
@@ -1480,12 +1590,10 @@ function applySettingsUI() {
   setAll('sigMakerName', s['ชื่อผู้จัดทำ'] || dots); setAll('sigMakerPos', s['ตำแหน่งผู้จัดทำ'] || '');
   setAll('sigApproverName', s['ชื่อผู้รับรอง'] || dots); setAll('sigApproverPos', s['ตำแหน่งผู้รับรอง'] || '');
 }
-
 function fillSettingsLogoPreview() {
   const p = $('cfgLogoPreview');
   if (tempLogoData) { p.src = tempLogoData; p.classList.remove('d-none'); } else { p.src = ''; p.classList.add('d-none'); }
 }
-
 function fillSettingsForm() {
   const s = DB.settings || {};
   $('cfgMainOrg').value = s['หน่วยงานหลัก'] || ''; $('cfgClinic').value = s['ชื่อหน่วยบริการ'] || '';
@@ -1496,7 +1604,6 @@ function fillSettingsForm() {
   tempUsers = (DB.users || []).map(u => Object.assign({}, u, { password: '' }));
   renderUsersTable();
 }
-
 function renderUsersTable() {
   $('usersTableBody').innerHTML = tempUsers.map((u, i) => `<tr>
     <td>${esc(u.name)}</td>
@@ -1506,9 +1613,7 @@ function renderUsersTable() {
     <td><input type="text" class="form-control form-control-sm" placeholder="เว้นว่าง = รหัสเดิม" autocomplete="off" value="${esc(u.password || '')}" onchange="updUser(${i},'password',this.value)"></td>
     <td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="deleteUserRow(${i})">ลบ</button></td></tr>`).join('');
 }
-
 function updUser(i, f, v) { tempUsers[i][f] = v; settingsDirty = true; }
-
 function addUserRow() {
   const name = val('newUserName').trim(), pass = val('newUserPass').trim();
   if (!name) return;
@@ -1518,7 +1623,6 @@ function addUserRow() {
   ['newUserName', 'newUserRole', 'newUserPass'].forEach(id => { $(id).value = ''; });
   settingsDirty = true; renderUsersTable();
 }
-
 function deleteUserRow(i) {
   if (tempUsers[i].name === (ME && ME.name)) { alert('ลบบัญชีที่กำลังใช้งานอยู่ไม่ได้'); return; }
   tempUsers.splice(i, 1); settingsDirty = true; renderUsersTable();
@@ -1544,10 +1648,9 @@ function handleLogoUpload(ev) {
   };
   reader.readAsDataURL(file);
 }
-
 function clearLogo() { tempLogoData = ''; $('cfgLogoFile').value = ''; settingsDirty = true; applySettingsUI(); fillSettingsLogoPreview(); }
 
-function saveAllSettings() {
+   function saveAllSettings() {
   const btn = $('btnSaveSettings'), msg = $('settingsSaveMsg');
   const theme = val('cfgTheme') || 'moph';
   applyThemeClass(theme);
@@ -1561,6 +1664,9 @@ function saveAllSettings() {
 
   callServer('saveSettingsAndUsers', [payload], res => {
     btn.disabled = false;
+    console.log('Response จากเซิร์ฟเวอร์:', res);
+
+    // ถ้า Worker แจ้ง Error กลับมา ให้แสดงสาเหตุ และไม่แตะข้อมูลยาเด็ดขาด
     if (!res || res.ok === false) {
       msg.className = 'small fw-bold mb-2 text-danger';
       msg.innerText = 'บันทึกไม่สำเร็จ: ' + ((res && res.message) || 'ไม่ทราบสาเหตุ');
@@ -1569,6 +1675,7 @@ function saveAllSettings() {
     }
 
     const data = res.data || res;
+    // ถ้าไม่มีรายการยาส่งกลับมา ให้คงข้อมูลยาเดิมไว้
     if (!Array.isArray(data.items)) {
       msg.className = 'small fw-bold mb-2 text-danger';
       msg.innerText = 'เซิร์ฟเวอร์ไม่ได้ส่งข้อมูลยากลับมา (ข้อมูลเดิมยังอยู่)';
@@ -1599,7 +1706,6 @@ function exportBackupExcel() {
     'จำนวนยกมา': o.qty, 'ราคาต่อหน่วย': o.unitPrice, 'ที่มา': o.sourceOrDest }))), 'ยอดยกมา');
   XLSX.writeFile(wb, 'สำรองข้อมูล_คลังยา_v' + APP_VER + '.xlsx');
 }
-
 function importExcelFile() {
   const input = $('excelImportFile');
   if (!input.files || !input.files[0]) { alert('กรุณาเลือกไฟล์ Excel ก่อน'); return; }
@@ -1623,7 +1729,6 @@ function importExcelFile() {
   };
   reader.readAsArrayBuffer(input.files[0]);
 }
-
 function formatThaiDateInput(value) {
   let cleaned = value.replace(/\D/g, '');
   if (cleaned.length === 8) {
@@ -1637,7 +1742,6 @@ function formatThaiDateInput(value) {
   }
   return value;
 }
-
 function parseSmartDate(str) {
   let clean = String(str || "").replace(/\D/g, "");
   if (clean.length === 8) {
