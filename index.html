@@ -1612,7 +1612,7 @@ function clearLogo() { tempLogoData = ''; $('cfgLogoFile').value = ''; settingsD
      btn.disabled = true; msg.className = 'small fw-bold mb-2 text-warning'; msg.innerText = 'กำลังบันทึก...';
      callServer('saveSettingsAndUsers', [payload], data => {
        btn.disabled = false; settingsDirty = false; 
-       applyData(data);
+       applyData(data.data || data);
        applySettingsUI(); // อัปเดตหัวเว็บและข้อมูลทันที
        renderCurrentPage(); // อัปเดตหน้าปัจจุบันทันที
        msg.className = 'small fw-bold mb-2 text-success'; msg.innerText = 'บันทึกเรียบร้อยแล้ว';
