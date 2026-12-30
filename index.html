@@ -854,13 +854,18 @@ function periodControlsHTML(p, onChange) {
     <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
     <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา : แด้ พันจอก</div>`;
 }
-function onPeriodMode(p) {
-  const m = val(p + 'Mode');
-  $(p + 'WrapFY').classList.toggle('d-none', m === 'custom');
-  $(p + 'WrapMonth').classList.toggle('d-none', m !== 'month');
-  $(p + 'WrapQuarter').classList.toggle('d-none', m !== 'quarter');
-  $(p + 'WrapFrom').classList.toggle('d-none', m !== 'custom');
-  $(p + 'WrapTo').classList.toggle('d-none', m !== 'custom');
+function periodControlsHTML(p, onChange) {
+  const mOpts = [10,11,12,1,2,3,4,5,6,7,8,9].map(m => `<option value="${m}">${TH_MONTHS[m - 1]}</option>`).join('');
+  const lab = t => `<label class="form-label small fw-bold mb-0">${t}</label>`;
+  return `<div class="d-flex flex-wrap gap-2 align-items-end">
+    <div>${lab('ช่วงเวลา')}<select id="${p}Mode" class="form-select form-select-sm" onchange="onPeriodMode('${p}');${onChange}">
+      <option value="fy">ทั้งปีงบประมาณ</option><option value="month">รายเดือน</option><option value="quarter">รายไตรมาส</option><option value="custom">กำหนดช่วงเอง</option></select></div>
+    <div id="${p}WrapFY">${lab('ปีงบประมาณ พ.ศ.')}<input type="number" id="${p}FY" class="form-control form-control-sm" style="width:95px" onchange="${onChange}"></div>
+    <div id="${p}WrapMonth">${lab('เดือน')}<select id="${p}Month" class="form-select form-select-sm" onchange="${onChange}">${mOpts}</select></div>
+    <div id="${p}WrapQuarter">${lab('ไตรมาส')}<select id="${p}Quarter" class="form-select form-select-sm" onchange="${onChange}">
+      <option value="1">1 (ต.ค.–ธ.ค.)</option><option value="2">2 (ม.ค.–มี.ค.)</option><option value="3">3 (เม.ย.–มิ.ย.)</option><option value="4">4 (ก.ค.–ก.ย.)</option></select></div>
+    <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
+    <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา : แด้ พันจอก</div>`;
 }
 function syncFYInputs() {
   if (lastFY === activeFY()) return;
