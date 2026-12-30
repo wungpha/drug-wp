@@ -60,17 +60,13 @@
 <body class="theme-moph">
 <div id="toastBox" class="toast-box"></div>
 
-<!-- ล็อกอิน -->
+<!-- ล็อกอิน (ลบแถบสถานะ Google Sheet ออกแล้ว) -->
 <div id="loginScreen" class="login-overlay">
   <div class="login-card">
     <div class="text-center mb-3">
       <div class="small fw-bold" style="color:var(--theme-primary);">องค์การบริหารส่วนจังหวัดตาก</div>
       <h5 class="fw-bold mb-1">ระบบบริหารเวชภัณฑ์</h5>
       <div class="text-muted small">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา (v1.2.0)</div>
-    </div>
-    <div class="p-2 mb-2 rounded border bg-light d-flex align-items-center justify-content-between gap-2">
-      <div class="small"><span class="fw-bold">Google Sheet:</span> <span id="loginSheetStatusText" class="text-muted">กำลังตรวจสอบ...</span></div>
-      <span id="loginSheetBadge" class="badge bg-warning text-dark">กำลังเชื่อม</span>
     </div>
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="mb-3"><label class="form-label small fw-bold">ชื่อผู้ใช้งาน</label>
@@ -89,24 +85,23 @@
 
 <div id="mainAppShell" class="app-wrapper d-none">
   <header class="official-header-full">
-  <div class="office-brand-wrap">
-    <img id="headerOfficeLogo" src="" alt="โลโก้" class="office-logo-circle d-none">
-    <div id="headerOfficePlaceholder" class="office-logo-placeholder">รพ.สต.</div>
-    <div class="header-title-area">
-      <div class="small fw-bold opacity-90">ระบบบริหารเวชภัณฑ์</div>
-      <h4 class="fw-bold mb-0" id="headerClinicName">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา</h4>
-      <div class="small fw-semibold opacity-95" id="headerOrgName">องค์การบริหารส่วนจังหวัดตาก</div>
+    <div class="office-brand-wrap">
+      <img id="headerOfficeLogo" src="" alt="โลโก้" class="office-logo-circle d-none">
+      <div id="headerOfficePlaceholder" class="office-logo-placeholder">รพ.สต.</div>
+      <div class="header-title-area">
+        <div class="small fw-bold opacity-90">ระบบบริหารเวชภัณฑ์</div>
+        <h4 class="fw-bold mb-0" id="headerClinicName">โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านวังผา</h4>
+        <div class="small fw-semibold opacity-95" id="headerOrgName">องค์การบริหารส่วนจังหวัดตาก</div>
+      </div>
     </div>
-  </div>
-  
-  <!-- โซนปีงบประมาณและข้อมูลสถานะ/เวอร์ชันรวมไว้ที่เดียวกัน -->
-  <div class="d-flex flex-column align-items-end">
-    <div class="header-fiscal-pill">ปีงบประมาณ พ.ศ. <span id="topFiscal">-</span></div>
-    <div class="small text-white opacity-75 mt-1" style="font-size: 0.75rem;">
-      | <span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา: แด๊ พันจอก
+    
+    <div class="d-flex flex-column align-items-end">
+      <div class="header-fiscal-pill">ปีงบประมาณ พ.ศ. <span id="topFiscal">-</span></div>
+      <div class="small text-white opacity-75 mt-1" style="font-size: 0.75rem;">
+        <span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา: แด๊ พันจอก
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <div class="app-body-shell">
     <aside class="sidebar">
@@ -238,21 +233,18 @@
                       </select>
                     </div>
                     <div class="col-6">
-  <label class="form-label small fw-bold">วันที่ทำรายการ</label>
-  <div class="input-group">
-    <input type="text" id="txDate" class="form-control" placeholder="เช่น 01012569" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);" required>
-    <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; this.previousElementSibling.value = `${d} ${mn[m]} ${y}`; } }">
-  </div>
-</div>
+                      <label class="form-label small fw-bold">วันที่ทำรายการ</label>
+                      <div class="input-group">
+                        <input type="text" id="txDate" class="form-control" placeholder="เช่น 01012569" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);" required>
+                        <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; this.previousElementSibling.value = `${d} ${mn[m]} ${y}`; } }">
+                      </div>
+                    </div>
+                  </div>
 
                   <div class="mb-2">
                     <label class="form-label small fw-bold">ค้นหายาหรือเวชภัณฑ์</label>
-                    <input type="text" id="txFilterDropdown"
-                      class="form-control form-control-sm mb-1"
-                      placeholder="พิมพ์เพื่อกรองรายการ..."
-                      autocomplete="off" oninput="populateTxDropdown()">
-                    <select id="txItemSelect" class="form-select"
-                      onchange="onSelectTxItem()" required></select>
+                    <input type="text" id="txFilterDropdown" class="form-control form-control-sm mb-1" placeholder="พิมพ์เพื่อกรองรายการ..." autocomplete="off" oninput="populateTxDropdown()">
+                    <select id="txItemSelect" class="form-select" onchange="onSelectTxItem()" required></select>
                     <div class="form-text fw-bold text-success" id="txItemInfo"></div>
                   </div>
 
@@ -288,29 +280,20 @@
 
                   <div class="row g-2 mb-2">
                     <div class="col-6">
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="form-label small fw-bold mb-0">วันหมดอายุ</label>
-                        <div class="btn-group btn-group-sm" role="group">
-                          <button type="button" class="btn btn-outline-success active py-0 px-2" id="btnModeEN" onclick="setExpMode('EN')">ค.ศ.</button>
-                          <button type="button" class="btn btn-outline-secondary py-0 px-2" id="btnModeTH" onclick="setExpMode('TH')">พ.ศ.</button>
-                        </div>
+                      <label class="form-label small fw-bold">วันหมดอายุ</label>
+                      <div class="input-group">
+                        <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);">
+                        <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; this.previousElementSibling.value = `${d} ${mn[m]} ${y}`; } }">
                       </div>
-                      <input type="text" id="txExp" class="form-control" placeholder="31/12/2569">
                     </div>
-                    <div class="col-6">
-  <label class="form-label small fw-bold">วันหมดอายุ</label>
-  <div class="input-group">
-    <input type="text" id="txExpDate" class="form-control" placeholder="เช่น 31122570" onblur="if(this.value.replace(/\D/g,'').length===8) this.value=formatThaiDateInput(this.value);">
-    <input type="date" class="form-control" style="max-width: 45px; padding: 0.375rem 0.2rem;" onchange="if(this.value) { let p=this.value.split('-'); if(p.length===3){ let y=parseInt(p[0])+543; let m=parseInt(p[1]); let d=parseInt(p[2]); const mn=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; this.previousElementSibling.value = `${d} ${mn[m]} ${y}`; } }">
-  </div>
-</div>
-
-                  <div class="row g-2 mb-2">
                     <div class="col-6">
                       <label class="form-label small fw-bold">รับจาก / จ่ายให้</label>
                       <input type="text" id="txSource" class="form-control">
                     </div>
-                    <div class="col-6">
+                  </div>
+
+                  <div class="row g-2 mb-2">
+                    <div class="col-12">
                       <label class="form-label small fw-bold">ผู้บันทึก</label>
                       <input type="text" id="txRecorder" class="form-control">
                     </div>
@@ -402,7 +385,7 @@
           </div>
         </section>
 
-        <!-- 6. เบิกยา (หลายรายการต่อใบ) -->
+        <!-- 6. เบิกยา -->
         <section id="page-requisition" class="app-page d-none">
           <div class="row g-3">
             <div class="col-lg-5">
@@ -540,18 +523,6 @@
           </div>
         </section>
       </div>
-
-      <footer class="bottom-dock no-print">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <span id="connBadge" class="badge bg-success">🟢 เชื่อมต่อ Google Sheet แล้ว (พร้อมใช้งาน)</span>
-          <span id="connDetailText" class="small text-muted"></span>
-          <span class="badge bg-secondary" id="footerVersionBadge"></span>
-          <span class="small fw-semibold">ผู้พัฒนา: แด้ พันจอก</span>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-success btn-sm fw-bold" onclick="refreshData()">รีเฟรชข้อมูล</button>
-        </div>
-      </footer>
     </main>
   </div>
 </div>
@@ -597,7 +568,7 @@ const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มี
 const GROUPS = ['เวชภัณฑ์ยา', 'เวชภัณฑ์ไม่ใช่ยา'];
 const REQ_NOTE_RE = /^เบิกย่อย[|:]\s*/;
 
-let DB = { items: [], openingStock: [], transactions: [], settings: {}, users: [], warnings: [] };
+let DB = { items: [], openingStock: [], transactions: [], settings: [], users: [], warnings: [] };
 let IDX = { open: {}, tx: {} };
 let TOKEN = '', ME = null, tempUsers = [], tempLogoData = '', modalInstance = null;
 let settingsDirty = false, lastFY = null, currentPage = 'dashboard';
@@ -660,10 +631,6 @@ function parseExpDateToISO(inputStr) {
   }
   return inputStr;
 }
-function onThaiDateInput(valStr, isoId, displayId) {
-  const iso = parseThaiDateToISO(valStr);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) { $(isoId).value = iso; $(displayId).value = toThaiShortDate(iso); }
-}
 function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function fyOf(iso) { const p = String(iso).split('-').map(Number); return p[0] + 543 + (p[1] >= 10 ? 1 : 0); }
 function fyRange(fy) { return { from: (fy - 544) + '-10-01', to: (fy - 543) + '-09-30' }; }
@@ -697,18 +664,6 @@ function toast(msg, kind) {
   setTimeout(() => el.remove(), 6500);
 }
 
-function setConnectionBar(state, detail) {
-  const map = {
-    connected: ['badge bg-success', '🟢 เชื่อมต่อ Google Sheet แล้ว (พร้อมใช้งาน)', '🟢 พร้อมบันทึก'],
-    syncing: ['badge bg-warning text-dark', '🟡 กำลังซิงค์ข้อมูลกับ Google Sheet...', '🟡 กำลังบันทึก...'],
-    disconnected: ['badge bg-danger', '🔴 การเชื่อมต่อขัดข้อง', '🔴 ขัดข้อง']
-  };
-  const m = map[state] || map.disconnected;
-  $('connBadge').className = m[0]; $('connBadge').innerText = m[1];
-  $('connDetailText').innerText = detail || '';
-  ['txSyncBadge', 'modalSyncBadge'].forEach(id => { const b = $(id); if (b) { b.className = m[0]; b.innerText = m[2]; } });
-}
-
 async function workerCall(action, token, args = []) {
   const response = await fetch(WORKER_URL, {
     method: 'POST',
@@ -722,10 +677,8 @@ async function workerCall(action, token, args = []) {
 }
 
 function callServer(fn, args, onOk, onFail) {
-  setConnectionBar('syncing', 'กำลังส่งข้อมูลไป Cloudflare D1...');
   workerCall(fn, TOKEN, args || [])
     .then(res => {
-      setConnectionBar('connected');
       onOk(res);
     })
     .catch(err => {
@@ -737,7 +690,6 @@ function callServer(fn, args, onOk, onFail) {
         logoutSystem(true);
         return;
       }
-      setConnectionBar('disconnected', msg);
       alert('เกิดข้อผิดพลาด: ' + msg);
       if (onFail) onFail(err);
     });
@@ -750,7 +702,6 @@ document.addEventListener('DOMContentLoaded', function () {
   onPeriodMode('rb');
   applyThemeClass(lsGet(K_THEME) || 'moph');
   ['input', 'change'].forEach(ev => $('page-settings').addEventListener(ev, () => { settingsDirty = true; }));
-  checkLoginSheetConnection();
 
   const t = ssGet(K_TOKEN);
   if (t) {
@@ -758,24 +709,6 @@ document.addEventListener('DOMContentLoaded', function () {
     callServer('getInitialData', [], data => { applyData(data); enterMainSystem(); }, () => logoutSystem(true));
   }
 });
-
-function checkLoginSheetConnection() {
-  const badge = $('loginSheetBadge'), txt = $('loginSheetStatusText');
-  workerCall('getLoginSheetStatus', '', [])
-    .then(st => {
-      const ok = st && st.connected;
-      badge.className = ok ? 'badge bg-success' : 'badge bg-danger';
-      badge.innerText = ok ? 'เชื่อมต่อแล้ว' : 'ขัดข้อง';
-      txt.innerText = ok
-        ? 'เชื่อมต่อ Cloudflare D1 สำเร็จ (v' + (st.appVersion || '?') + ')'
-        : (st.message || 'เชื่อมต่อไม่ได้');
-    })
-    .catch(err => {
-      badge.className = 'badge bg-danger';
-      badge.innerText = 'ขัดข้อง';
-      txt.innerText = err.message || 'เชื่อมต่อขัดข้อง';
-    });
-}
 
 function toggleLoginPassword() { $('loginPassword').type = $('showPasswordChk').checked ? 'text' : 'password'; }
 
@@ -826,7 +759,6 @@ function logoutSystem(silent) {
   $('loginPassword').value = '';
   $('mainAppShell').classList.add('d-none');
   $('loginScreen').classList.remove('d-none');
-  checkLoginSheetConnection();
 }
 
 function applyPermissions() {
@@ -868,8 +800,6 @@ function renderCurrentPage() {
 }
 
 function renderAllViews() {
-  $('footerVersionBadge').innerText = 'เวอร์ชัน ' + APP_VER;
-  setConnectionBar('connected', 'D1: ' + (DB.sheetName || '-') + ' | อัปเดต: ' + (DB.lastUpdated || '-'));
   syncFYInputs();
   applySettingsUI();
   if (!settingsDirty) fillSettingsForm();
@@ -1004,7 +934,7 @@ function renderItemsPage() {
       ${adm ? `<td class="text-center">
         <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" data-id="${esc(it.id)}" onclick="openItemModal(this.dataset.id)">แก้ไข</button>
         <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" data-id="${esc(it.id)}" onclick="removeItem(this.dataset.id)">ลบ</button>
-      </td>` : ''}</tr>`;
+      ` : ''}</tr>`;
   }).join('');
 }
 
@@ -1057,8 +987,6 @@ function setDefaultTxDate() {
 function toggleOpeningFields() {
   const isOpen = val('txType') === 'ยกมา';
   $('txDate').required = !isOpen;
-  $('txDateHint').innerText = isOpen ? 'เว้นว่าง = วันที่เริ่มปีงบประมาณ' : '';
-  if (isOpen && !val('txSource')) $('txSource').value = 'ยอดยกมา';
 }
 
 function populateTxDropdown(selectedId) {
@@ -1103,7 +1031,6 @@ function updateTxItemInfo() {
 
 function onSelectTxItem() {
   const sel = $('txItemSelect');
-  const it = itemMap()[val('txItemSelect')];
   if (sel) sel.size = 1;
   updateTxItemInfo();
 }
@@ -1114,8 +1041,7 @@ function resetTxForm() {
   $('txFormTitle').innerText = 'บันทึก รับ จ่าย และยอดยกมา';
   $('txFilterDropdown').value = '';
   $('txType').value = 'รับเข้า';
-  ['txQty', 'txPrice', 'txLot', 'txExp', 'txDoc', 'txSource', 'txUnit'].forEach(id => { $(id).value = ''; });
-  setExpMode('EN');
+  ['txQty', 'txPrice', 'txLot', 'txExpDate', 'txSource', 'txUnit'].forEach(id => { $(id).value = ''; });
   populateTxDropdown('');
   setDefaultTxDate();
   $('txRecorder').value = ME ? ME.name : '';
@@ -1128,7 +1054,7 @@ function submitTx(e) {
   const btn = $('btnSubmitTx');
   if (!val('txItemSelect')) { alert('กรุณาเลือกรายการยา/เวชภัณฑ์'); return; }
   const payload = { txId: val('txEditId'), type: val('txType'), date: val('txDateISO'), itemId: val('txItemSelect'), qty: val('txQty'),
-    unit: val('txUnit').trim(), unitPrice: val('txPrice'), lotNo: val('txLot').trim(), expDate: parseExpDateToISO(val('txExp')), docRef: val('txDoc'),
+    unit: val('txUnit').trim(), unitPrice: val('txPrice'), lotNo: val('txLot').trim(), expDate: parseThaiDateToISO(val('txExpDate')),
     sourceOrDest: val('txSource'), recorder: val('txRecorder').trim() };
   btn.disabled = true;
   callServer('saveTransaction', [payload], data => {
@@ -1201,8 +1127,7 @@ function adminEditTxRecord(id, isOpening) {
       { key: 'rec', label: 'แก้ไขผู้บันทึก:', value: o.recorder }
     ]);
     if (!a) return;
-    setExpMode('TH');
-    const payload = Object.assign({}, o, { date: parseThaiDateToISO(a.date), unit: a.unit, lotNo: a.lot, expDate: parseExpDateToISO(a.exp),
+    const payload = Object.assign({}, o, { date: parseThaiDateToISO(a.date), unit: a.unit, lotNo: a.lot, expDate: parseThaiDateToISO(a.exp),
       qty: Number(a.qty), unitPrice: Number(a.price), sourceOrDest: a.src, recorder: a.rec });
     callServer('adminSaveOpeningStock', [payload], data => { applyData(data); toast('อัปเดตยอดยกมาเรียบร้อย'); });
   } else {
@@ -1218,13 +1143,11 @@ function adminEditTxRecord(id, isOpening) {
       { key: 'qty', label: 'แก้ไขจำนวน:', value: t.qty },
       { key: 'price', label: 'แก้ไขราคาต่อหน่วย:', value: t.unitPrice },
       { key: 'src', label: 'แก้ไขรับจาก / จ่ายให้:', value: t.sourceOrDest },
-      { key: 'rec', label: 'แก้ไขผู้บันทึก:', value: t.recorder },
-      { key: 'note', label: 'แก้ไขหมายเหตุ:', value: t.note }
+      { key: 'rec', label: 'แก้ไขผู้บันทึก:', value: t.recorder }
     ]);
     if (!a) return;
-    setExpMode('TH');
     const payload = Object.assign({}, t, { date: parseThaiDateToISO(a.date), type: t.type.trim(), docRef: a.doc, unit: a.unit, lotNo: a.lot,
-      expDate: parseExpDateToISO(a.exp), qty: Number(a.qty), unitPrice: Number(a.price), sourceOrDest: a.src, recorder: a.rec, note: a.note });
+      expDate: parseThaiDateToISO(a.exp), qty: Number(a.qty), unitPrice: Number(a.price), sourceOrDest: a.src, recorder: a.rec });
     callServer('adminSaveTransaction', [payload], data => { applyData(data); toast('อัปเดตประวัติเรียบร้อย'); });
   }
 }
@@ -1343,31 +1266,6 @@ function renderOPT() {
   }
   if(document.getElementById('optPeriodLabel')) {
     document.getElementById('optPeriodLabel').innerText = periodText;
-  }
-
-  const fy = fyOf(asOf), rg = fyRange(fy);
-  const targetGroups = grpFilter === 'all' ? GROUPS : [grpFilter];
-  let html = '', grandTotal = 0;
-
-  targetGroups.forEach(grp => {
-    const subCategories = {};
-    (DB.items || []).filter(x => x.mainGroup === grp).forEach(it => {
-      const cat = it.category || '-';
-      const openFY = (IDX.open[it.id] || []).filter(o => String(o.fiscalYear) === String(fy));
-      const txFY = (IDX.tx[it.id] || []).filter(t => t.date >= rg.from && t.date <= asOf);
-      calcLots(openFY, txFY).forEach(l => {
-        (subCategories[cat] = subCategories[cat] || []).push({ it: it, lot: l.lot, exp: l.exp, qty: l.qty, price: l.price, total: l.total });
-        grandTotal += l.total;
-      });
-    });
-  });
-
-  // อัปเดตชื่อผู้จัดทำและผู้รับรองในรายงานอัตโนมัติ
-  if(window.settings) {
-    if(document.getElementById('lblPreparer')) document.getElementById('lblPreparer').innerText = window.settings.report_preparer || '..................................................';
-    if(document.getElementById('lblPreparerPos')) document.getElementById('lblPreparerPos').innerText = window.settings.report_preparer_pos || 'ตำแหน่ง..................................................';
-    if(document.getElementById('lblApprover')) document.getElementById('lblApprover').innerText = window.settings.report_approver || '..................................................';
-    if(document.getElementById('lblApproverPos')) document.getElementById('lblApproverPos').innerText = window.settings.report_approver_pos || 'ตำแหน่ง..................................................';
   }
 }
 
@@ -1733,44 +1631,6 @@ function importExcelFile() {
     });
   };
   reader.readAsArrayBuffer(input.files[0]);
-}
-  function formatThaiDateInput(value) {
-
-  let cleaned = value.replace(/\D/g, '');
-
-  if (cleaned.length === 8) {
-
-    let d = parseInt(cleaned.substring(0, 2), 10);
-
-    let m = parseInt(cleaned.substring(2, 4), 10);
-
-    let y = parseInt(cleaned.substring(4, 8), 10);
-
-    const months = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-
-      return `${d} ${months[m]} ${y}`;
-
-    }
-
-  }
-
-  return value;
-
-}
-function formatThaiDateInput(value) {
-  let cleaned = value.replace(/\D/g, '');
-  if (cleaned.length === 8) {
-    let d = parseInt(cleaned.substring(0, 2), 10);
-    let m = parseInt(cleaned.substring(2, 4), 10);
-    let y = parseInt(cleaned.substring(4, 8), 10);
-    const months = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return `${d} ${months[m]} ${y}`;
-    }
-  }
-  return value;
 }
 function formatThaiDateInput(value) {
   let cleaned = value.replace(/\D/g, '');
