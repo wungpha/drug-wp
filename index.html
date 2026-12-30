@@ -1771,5 +1771,17 @@ function formatExpDisplay(isoStr) {
   }
   return isoStr;
 }
+window.addEventListener('load', function() {
+  const btn = document.getElementById('btnLogin');
+  if (btn) {
+    btn.onclick = function(e) {
+      if (typeof handleLogin === 'function') {
+        handleLogin(e);
+      } else {
+        alert('ไม่พบฟังก์ชัน handleLogin');
+      }
+    };
+  }
+});
 </body>
 </html>
