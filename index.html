@@ -1131,7 +1131,7 @@ function renderTxHistory() {
     return `<tr>
       <td class="text-center fw-bold">${r.seqNo}</td><td>${esc(toThaiShortDate(r.date))}</td><td class="fw-bold ${cls}">${esc(r.type)}</td>
       <td>${esc(r.name)}</td><td class="text-end">${r.qty}</td><td>${esc(r.unit || 'หน่วย')}</td><td class="text-end">${Number(r.price).toFixed(2)}</td>
-      <td class="text-center"><code>${esc(r.lot || '-')}</code></td><td class="text-center">${esc(r.exp ? toThaiShortDate(r.exp) : '-')}</td>
+      <td class="text-center">${esc(r.exp ? formatExpDisplay(r.exp) : '-')}</td>
       <td>${esc(r.doc)}</td><td>${esc(r.rec)}</td>
       ${adm ? `<td class="text-center">
         <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" data-id="${esc(r.id)}" data-open="${r.isOpening ? 1 : 0}" onclick="adminEditTxRecord(this.dataset.id, this.dataset.open === '1')">แก้ไข</button>
@@ -1721,6 +1721,16 @@ function parseSmartDate(str) {
      }
      return str;
    }
+function formatExpDisplay(isoStr) {
+  if (!isoStr) return '-';
+  const p = String(isoStr).split('T')[0].split('-');
+  if (p.length === 3) {
+    let y = parseInt(p[0], 10) + 543;
+    let m = p[1], d = p[2];
+    return `${d}/${m}/${y}`;
+  }
+  return isoStr;
+}
 </script>
 </body>
 </html>
