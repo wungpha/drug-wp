@@ -1771,40 +1771,17 @@ function formatExpDisplay(isoStr) {
   }
   return isoStr;
 }
-window.addEventListener('load', function() {
-  const btn = document.getElementById('btnLogin');
-  if (btn) {
-    btn.onclick = function(e) {
-      if (typeof handleLogin === 'function') {
-        handleLogin(e);
-      } else {
-        alert('ไม่พบฟังก์ชัน handleLogin');
-      }
-    };
-  }
-});
-setTimeout(() => {
-  const btn = document.getElementById('btnLogin');
-  if (btn) {
-    btn.onclick = async function(e) {
-      if (e) e.preventDefault();
-      alert('กดปุ่มแล้ว! กำลังทดสอบระบบ...');
-      try {
-        const res = await fetch('https://drug.wungpha.workers.dev');
-        const text = await res.text();
-        alert('เชื่อมต่อสำเร็จ: ' + text.substring(0, 50));
-      } catch (err) {
-        alert('เกิดข้อผิดพลาด: ' + err.message);
-      }
-    };
-  }
-}, 1000);
-document.addEventListener('click', function(e) {
-  if (e.target && (e.target.id === 'btnLogin' || e.target.closest('#btnLogin'))) {
-    alert('จับคลิกปุ่มเข้าสู่ระบบได้แล้ว!');
-  }
-});
-alert('ไฟล์ JS ทำงานแล้ว!');
-
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const btn = document.getElementById('btnLogin');
+    if (btn) {
+      btn.addEventListener('click', async function(e) {
+        if (e) e.preventDefault();
+        alert('กดปุ่มเข้าสู่ระบบสำเร็จ!');
+        // โค้ดล็อกอินจริงของคุณใส่ตรงนี้
+      });
+    }
+  });
+</script>
 </body>
 </html>
