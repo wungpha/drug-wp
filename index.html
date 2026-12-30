@@ -709,7 +709,22 @@ function callServer(fn, args, onOk, onFail) {
       if (onFail) onFail(err);
     });
 }
-
+function onPeriodMode(p) {
+  const modeEl = document.getElementById(p + 'Mode');
+  if (!modeEl) return;
+  const mode = modeEl.value;
+  const show = {
+    FY: mode !== 'custom',
+    Month: mode === 'month',
+    Quarter: mode === 'quarter',
+    From: mode === 'custom',
+    To: mode === 'custom'
+  };
+  Object.keys(show).forEach(k => {
+    const el = document.getElementById(p + 'Wrap' + k);
+    if (el) el.classList.toggle('d-none', !show[k]);
+  });
+}
 document.addEventListener('DOMContentLoaded', function () {
   const modalEl = $('itemModal');
   if (modalEl && typeof bootstrap !== 'undefined') modalInstance = new bootstrap.Modal(modalEl);
@@ -853,22 +868,6 @@ function periodControlsHTML(p, onChange) {
       <option value="1">1 (ต.ค.–ธ.ค.)</option><option value="2">2 (ม.ค.–มี.ค.)</option><option value="3">3 (เม.ย.–มิ.ย.)</option><option value="4">4 (ก.ค.–ก.ย.)</option></select></div>
     <div id="${p}WrapFrom">${lab('ตั้งแต่วันที่')}<input type="date" id="${p}From" class="form-control form-control-sm" onchange="${onChange}"></div>
     <div id="${p}WrapTo">${lab('ถึงวันที่')}<input type="date" id="${p}To" class="form-control form-control-sm" onchange="${onChange}"></div></div><div class="text-muted small mt-1"><span class="badge bg-secondary">เวอร์ชัน 1.2.0</span> ผู้พัฒนา : แด้ พันจอก</div>`;
-}
-function onPeriodMode(p) {
-  const modeEl = document.getElementById(p + 'Mode');
-  if (!modeEl) return;
-  const mode = modeEl.value;
-  const show = {
-    FY: mode !== 'custom',       // ทั้งปี / รายเดือน / รายไตรมาส ต้องเลือกปีงบด้วย
-    Month: mode === 'month',
-    Quarter: mode === 'quarter',
-    From: mode === 'custom',
-    To: mode === 'custom'
-  };
-  Object.keys(show).forEach(k => {
-    const el = document.getElementById(p + 'Wrap' + k);
-    if (el) el.classList.toggle('d-none', !show[k]);
-  });
 }  
 function periodControlsHTML(p, onChange) {
   const mOpts = [10,11,12,1,2,3,4,5,6,7,8,9].map(m => `<option value="${m}">${TH_MONTHS[m - 1]}</option>`).join('');
