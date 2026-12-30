@@ -782,9 +782,12 @@ function enterMainSystem() {
   renderAllViews();
 }
 document.addEventListener('DOMContentLoaded', function() {
-  const loginForm = document.querySelector('form') || document.getElementById('loginForm') || document.forms[0];
-  if (loginForm) {
-    loginForm.onsubmit = function(e) { handleLogin(e); };
+  const btn = document.getElementById('btnLogin');
+  if (btn) {
+    btn.type = 'button'; // เปลี่ยนเป็นปุ่มธรรมดาเพื่อคุมเอง 100%
+    btn.onclick = function(e) {
+      handleLogin(e || window.event);
+    };
   }
 });
 
